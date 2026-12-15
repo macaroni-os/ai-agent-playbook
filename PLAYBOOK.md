@@ -970,6 +970,118 @@ Known rough edges:
      - A die-guard `true` at the end of a phase body is a smell (#639): rewrite
        `[ -d x ] && dodoc x/*` + `true` as a plain `if` block.
 
+ 66. **"`<cat>/<pn>` is missing from unstable" for a package NO kit ever carried = a NEW autogen
+     cluster + a merge atom** (net-vpn/logmein-hamachi #1046 → macaroni-os/kit-fixups#719,
+     2026-12-14). Prove the absence first, three ways, and quote all three in the PR: `emerge -s
+     <pn>` → `Applications found : 0`; `emerge -1v <cat>/<pn>` → `there are no ebuilds to satisfy …
+     nothing similar found`; and a tree/kit scan (`find /var/git/meta-repo/kits -maxdepth 3 -iname
+     "*<pn>*"` + `gh api repos/macaroni-os/<kit>/contents/<cat>?ref=mark-unstable`). Then append the
+     cluster to `<kit>/autogen.kit.d/base.yml` and add `- pkg: <cat>/<pn>` to
+     `<kit>/merge.kit.d/base_autogen.yml` — §3.6's "remove the old atom" half does not apply, there
+     is no legacy atom. Prefer a TRACKED source (§3.2): a prose HTML download page is a usable
+     `builtin-dirlisting` version source (§3.69) — that is where hamachi #1046 ended up after
+     review — so reserve the pinned `builtin-noop` case (§3.2) for an upstream with no parseable
+     listing at all, and then say so plainly in the spec comment ("published only as fixed files,
+     last build 2.1.0.203"), because a frozen version otherwise reads as a spec bug. Either way
+     every distfile goes in as an atom-level `assets:` entry (§3.55) with its own `url`, and
+     `readelf`/`tar tzf` on the pinned asset is the real evidence about its contents.
+
+ 67. **Proprietary prebuilt-binary specs (the `-bin` shape without a GitHub release feed)** — the
+     things that only show up once you actually merge one (logmein-hamachi #1046,
+     macaroni-os/kit-fixups#719, 2026-12-14):
+     - **Arch gating**: the tree idiom is `use: amd64` / `use: x86` / `use: arm` on the `assets:`
+       entries with the same flags in `iuse` (claude-code-bin, pi-bin, and for >2 flavours
+       `dev-lang/go`, whose `IUSE="amd64 arm64 armv6"` + per-flag distfile + selecting `src_unpack`
+       is the in-tree precedent). When the per-arch tarballs unpack to DIFFERENT roots
+       (`logmein-hamachi-2.1.0.203-x64`, `-x86`, `-armhf`) `s:` cannot express it — map the flag to
+       the upstream filename suffix in `src_unpack` and unpack/rename only that file:
+       `local suffix="x64"; if use arm ; then suffix="armhf"; elif use x86 ; then suffix="x86"; fi`
+       then `unpack {{ .Values.p }}-${suffix}.tgz` + `mv {{ .Values.p }}-${suffix} "${S}"` (render
+       `.Values.p`, §3.35; the `${suffix}` is bash and stays). A `usex` chain reads fine at two
+       arches and stops at three — the review that added ARM is what moved it to the mapping form.
+     - **Venue floors and ABI guesses**: an asset carries ONE `use:` value, so a second flavour of
+       the same arch (armhf vs armel) cannot be XOR-gated — either fetch both under one flag and
+       select in `src_unpack`, or leave the unusable one out. Decide with artifacts, not with the
+       vendor's page text: `readelf -A` on each binary (`armhf` = `Tag_FP_arch: VFPv3-D16` +
+       interpreter `/lib/ld-linux-armhf.so.3`; `armel` = no VFP arg + `/lib/ld-linux.so.3`) against
+       the tree's own subarch list (`kits/core-kit/profiles/funtoo/1.0/linux-gnu/arch/arm-32bit/subarch`
+       — every entry hardfp, so `arm` ⇒ armhf and armel has no consumer). Where upstream has NO
+       build for a venue the tree supports (hamachi has no aarch64: `-arm64.tgz`/`-aarch64.tgz` →
+       404), declare it: `REQUIRED_USE="|| ( amd64 arm x86 )"`, which refuses the merge instead of
+       installing a foreign-arch ELF on a KEYWORDS=`"*"` package. That gate is only **declarative**
+       from an x86_64 sandbox: the profile forces `amd64`, so
+       `USE="-amd64 -arm -x86" emerge -1pv =<cpv>` still resolves `USE="amd64 (-arm) (-x86)"` —
+       report it as unexercised (with that output as the reason), never as a passing test.
+     - **`QA_WX_LOAD` is inert in this tree's portage.** Discriminating probe (three re-merges:
+       `QA_PREBUILT`+`QA_WX_LOAD` / only `QA_WX_LOAD` / neither) → identical merge output every
+       time, the notice survives: `install-qa-check.d/10executable-issues` builds the execstack
+       list with `scanelf -qyRAF '%e %p' "${ED%/}/" | grep -v 'usr/lib/debug/'` and never filters
+       it by `QA_WX_LOAD`/`QA_EXECSTACK`, although `phase-functions.sh` still appends `QA_PREBUILT`
+       into both. So a prebuilt ELF with `GNU_STACK … RWE` always prints
+       `* RWX --- --- <path>`; the merge stays rc 0 (`stricter` not in FEATURES). Keep
+       `QA_PREBUILT` (the regex-based checks do honour it), drop the dead `QA_WX_LOAD` line (§3.34)
+       and disclose the notice in the PR body as an upstream-binary fact with the `readelf -lW` line.
+     - **Licenses**: `ACCEPT_LICENSE="* -@EULA Oracle-BCLA-JavaSE"` lives in
+       `core-kit/profiles/funtoo/1.0/linux-gnu/make.defaults`, so a LICENSE string that appears in
+       NO group of `core-kit/profiles/license_groups` (`grep -c LogMeIn` → `0`) merges with no
+       `package.license` seeding — and the license FILE does not have to exist in
+       `core-kit/licenses` either (86 files, no `LogMeIn`). Only `@EULA` members need seeding
+       (NVIDIA-CUDA, §2).
+     - **`systemd_dounit` installs to `/lib/systemd/system/`** here, not `/usr/lib/systemd/system`
+       — the §3.29 one-init-system proof greps `qlist` output for `/lib/systemd/system/<pn>.service`
+       plus the absence of `/etc/init.d/<pn>` (the confd stays outside the branch, §3.29).
+     - **Tunnel daemons are runtime-cyclable in the Incus sandbox**: the image ships a usable
+       `/dev/net/tun`, so hamachi proved the whole path — `rc-service start` → engine + `ham0`
+       appear, `hamachi login` → `logged in` with a real `25.x` IPv4 + `2620:9b::` IPv6 from the
+       live backend, `create`/`list`/`delete`, then `stop` → process, pidfile and interface all
+       gone. When the package's actual function is testable, `qlist`-level proof is not enough
+       (§5.1). Two script-side lessons from the same cycle: a chatty CLI under `ebegin` renders the
+       mashed line `* Logging in to Hamachi ...Logging in .. ok` (silence it, `> /dev/null`, and
+       report with `einfo`/`ewarn`), and an optional post-start action must not leak its rc — a
+       failed login should warn, not mark a running daemon as failed.
+
+ 68. **A Homebrew cask tracks the platform the CASK INSTALLS — usually macOS. Probe a
+     "track it from this feed" ask literally before adopting it** (hamachi #1046 review round,
+     macaroni-os/kit-fixups#719, 2026-12-14). `formulae.brew.sh` IS a valid `builtin-json` source
+     (gnome-kit `formulae_brew_pkgs`: `version_filter: '$.versions.stable'`,
+     `src_uri_filter: '$.urls.stable.url'`, `map_filter_vars` for desc/license/homepage), but a
+     CASK (`/api/cask/<token>.json`) serves what the cask installs: for LogMeIn Hamachi that is
+     `version: "2.3.0.88,23000088"` + `url: …/osx_23000088/LogMeInHamachi-2.3.0.88.dmg` with
+     `depends_on :macos` and no Linux stanza. Fed into Linux `assets:` the run logs
+     `On downloading logmein-hamachi-2.3.0.88-x86.tgz … Received invalid response - 404 Not Found`
+     and writes **no ebuild while still printing "All done" with rc 0** (§7ac family — the
+     artifact assert is the only gate); with `src_uri_filter` it cheerfully renders the `.dmg` as
+     `SRC_URI`. Check the vendor's own channel before conceding:
+     `secure.logmein.com/versioncheck_hamachi.asp?os=linux` answers `version: 2.1.0.174` in PLAIN
+     TEXT whose `package:` field is a web page, so `builtin-json` cannot read it either. The
+     reply shape that worked: implement the ask exactly, quote the generator's own lines, and offer
+     both end-states — here it converted the ask into a source that really tracks the Linux builds
+     (§3.69) instead of a frozen noop or a mac distfile.
+
+ 69. **`builtin-dirlisting` DOES parse a prose HTML page** — precision on the §4 "HTML download
+     page" row (read `pkg/autogen/generators/builtin_dirlisting.go`, 2026-12-14): discovery walks
+     `<a href>` nodes through the matcher and resolves an href starting with `/` to
+     `scheme://host + href` (port included) before `path.Base` becomes the version candidate, so
+     `dir.url: https://vpn.net/linux` works as a version source. The verbatim
+     `dir.url + "/" + name` join that 404s (libcap/elfutils/less precedent) is only the **asset**
+     path: once an atom declares `assets:`, each entry needs a rendered `url:`
+     (`https://vpn.net/installers/{{ .Values.pn }}-{{ .Values.version }}-x86.tgz`) — an entry with
+     only `name:`/`prefix:` gets the naive join. Anchor the matcher on ONE per-release filename
+     (`logmein-hamachi-[0-9.]+-x64\.tgz$`) so the deb/rpm/arm siblings drop out and each release
+     yields exactly one candidate — and know why that matters beyond tidiness: a broad
+     `.*\.tgz$` still yields one *version* (the four links collapse to the same transformed string),
+     but with nothing pinned the artefact taken from the link map is **map-order dependent** — two
+     probe runs on the same page produced `DIST …-armhf.tgz` and `DIST …-x86.tgz` for the same atom.
+     Pinned `assets:` are what make `SRC_URI` deterministic; the matcher then only supplies the
+     version. Then PROVE the tracking instead of assuming it — both probes cost
+     minutes: (a) positive — copy the page, `sed 's/<ver>/9.9.9.999/g'`, serve it with
+     `python3 -m http.server` inside the sandbox, point a scratch spec at it and place the same
+     bumped tarball next to it → `selected version 9.9.9.999` + the ebuild and digest for it;
+     (b) negative — a matcher that matches nothing on the live page → `No versions found`, zero
+     artifacts. Finally show the tracked render is `cmp`-identical to the pinned render while the
+     upstream version has not moved: that separates "I changed the version source" from "I changed
+     the artifact", which is the thing a reviewer actually needs to trust.
+
 ## 4. Fix-pattern quick table
 
 | Symptom | Standard answer |
@@ -999,13 +1111,18 @@ Known rough edges:
 | Go package compiles on OLDER go but dies on the NEWEST with `undefined:` errors inside vendored deps (e.g. kube-openapi `go-json-experiment` shim on go ≥1.27, kit-fixups#557 round 2) | a toolchain **ceiling** BDEPEND bound (`>=dev-lang/go-A <dev-lang/go-B`) — from the upstream's pinned `toolchain` directive / CI — is the house answer when the committed `vendor/` can't be fixed from the ebuild; `GOTOOLCHAIN=auto` is NOT an escape (the `toolchain` line only switches when local < the `go` directive — a newer local never downswitches; PROBE both modes before conceding a maintainer's "CI builds it fine"), verify every release branch carries a go inside the window before propagating, and disclose it in the PR body |
 | `vendor/` is complete but the build still hits `proxy.golang.org` / `network is unreachable` | `go-module` exports `GOFLAGS=…-mod=readonly`, defeating Go's vendor auto-selection — re-export `GOFLAGS="-v -x -mod=vendor"` in `src_compile` (§3.43) |
 | upstream has no GitHub/Forgejo/GitLab, only a cgit repo | `builtin-dirlisting` on the cgit tags page (`<repo>/refs/tags/` lists `snapshot/…tar.xz` links — passt pattern, §3.45); no pinned noop needed |
-| `builtin-dirlisting` selected but upstream home is an HTML **download page** (not an autoindex) | mark-devkit joins `dir.url + "/" + href` verbatim → a page URL yields `…/download.html/less-710.tar.gz` 404 + ZERO artifacts with rc 0 (§2 assert): keep the page as `dir.url` for version discovery but pin `assets[].url` with a `{{ .Values }}` template (precedents: libcap, elfutils, less macaroni-os/kit-fixups#605) |
+| `builtin-dirlisting` selected but upstream home is an HTML **download page** (not an autoindex) | the page WORKS for version discovery — the generator parses `<a href>` nodes and resolves root-relative hrefs to `scheme://host + href` (§3.69); the 404 + zero-artifacts-with-rc-0 failure is the ASSET join (`dir.url + "/" + name`), so keep the page as `dir.url` and pin `assets[].url` with a `{{ .Values }}` template, then run the positive/negative tracking probes (precedents: libcap, elfutils, less macaroni-os/kit-fixups#605; hamachi §3.69) |
+| asked to track with `builtin-json` from `formulae.brew.sh` | a **cask** serves the platform the cask installs — a `.dmg` for GUI apps (`/api/cask/<token>.json`, `depends_on :macos`), and Linux `assets:` built from that version 404 while the run prints "All done" with rc 0 and no ebuild; implement the ask literally, quote the generator, offer both end-states (§3.68) |
 | generated ebuild has **no `SRC_URI`** or the Manifest digest is wrong | `assets` is an atom-level key (peer of `vars:`, under `defaults:` or the package entry) — under `vars:` it is silently dropped and the run still prints "All done"; a hand-written `src_uri:`/`mirror://` is not digested correctly, so use `assets: - name/url` with the real download address (§3.55) |
 | rootless container image pull dies `mkdir /var/tmp/container_images_storage…: permission denied` | the sandbox `/var/tmp` is not the standard 1777 — fix the container mode, not the spec (§7x) |
 | systemd unit models the API socket as `Environment=SOCKET=…` | upstream shape is a `.socket` unit + socket activation, with `EnvironmentFile=-/etc/conf.d/<pn>` only for `LOG_LEVEL`-style knobs (§3.46) |
 | one PN needs a **legacy CVE-served track + floating tip** simultaneously | multiple `packages:` entries for the SAME PN with per-entry `selector:` + `revision:` + `patches:` (gcc-cluster precedent; sys-devel/patch macaroni-os/kit-fixups#601 generated `2.7.6-r4` with 12 live patches AND the 2.8.1 tip from one `--pkg patch` run; `.Values.p` excludes `-rN`, so bumping a revisioned track keeps the distfile pair stable, §3.26) |
 | `error: rustc X is not supported by the following packages: … requires rustc Y` | declaration gate ≠ compile fail: `cargo_src_configure --ignore-rust-version` (no eclass var — §3.50), per-branch ceiling probe, disclose; never bump the toolchain yourself (§9) |
 | silent `rustc` SIGABRT (exit 134, no diagnostics) on random tiny deps ONLY inside the portage sandbox | nested-container sandbox-IPC flake: control build the same tree unsandboxed + merge `FEATURES="-sandbox"`, disclose the full build-attempt tally in the PR body — do not touch the spec or add `restrict:` |
+| `<cat>/<pn>` is missing from unstable and NO kit ever carried it (`emerge -s <pn>` → 0 hits) | new autogen entry/cluster + merge atom in kit-fixups (§3.66); a dormant upstream with no machine-readable feed at all ⇒ pinned `builtin-noop` with explicit `assets:`, and a prose HTML download page is a usable `builtin-dirlisting` version source as long as every asset pins its own `url` (§3.69) |
+| prebuilt binary prints `QA Notice: … writable and executable sections` (`RWX --- --- <path>`) | unfixable spec-side in this portage: `install-qa-check.d/10executable-issues` never filters its scanelf list by `QA_WX_LOAD`/`QA_EXECSTACK` (three-variant probe, identical output) — keep `QA_PREBUILT`, drop the dead `QA_WX_LOAD`, disclose the notice (§3.67) |
+| `LICENSE="<proprietary>"` has no file in `core-kit/licenses` | check `core-kit/profiles/license_groups` first: absent from every group ⇒ accepted by `ACCEPT_LICENSE="* -@EULA Oracle-BCLA-JavaSE"` with no `package.license` seeding; only `@EULA` members (NVIDIA-CUDA) need it (§3.67) |
+| per-arch prebuilt tarballs unpack to different roots (`<pn>-<pv>-x64` vs `-x86` vs `-armhf`) | `assets[].use: amd64|x86|arm` + the same flags in `iuse` (claude-code-bin/pi-bin; `dev-lang/go` for >2 flavours) and a `src_unpack` that maps USE→suffix: `if use arm ; then suffix="armhf"; elif use x86 ; then suffix="x86"; fi` then `mv {{ .Values.p }}-${suffix} "${S}"` — `s:` cannot be arch-conditional. No build for a venue the tree has? Declare `REQUIRED_USE="|| ( amd64 arm x86 )"` and disclose it as unexercised (§3.67) |
 
 ## 5. Verification standard (per PR)
 
