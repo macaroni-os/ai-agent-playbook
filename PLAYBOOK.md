@@ -989,19 +989,28 @@ Known rough edges:
  67. **Proprietary prebuilt-binary specs (the `-bin` shape without a GitHub release feed)** — the
      things that only show up once you actually merge one (logmein-hamachi #1046,
      macaroni-os/kit-fixups#719, 2026-12-14):
-     - **Arch gating**: the tree idiom is `use: amd64` / `use: x86` / `use: arm` on the `assets:`
-       entries with the same flags in `iuse` (claude-code-bin, pi-bin, and for >2 flavours
-       `dev-lang/go`, whose `IUSE="amd64 arm64 armv6"` + per-flag distfile + selecting `src_unpack`
-       is the in-tree precedent). When the per-arch tarballs unpack to DIFFERENT roots
-       (`logmein-hamachi-2.1.0.203-x64`, `-x86`, `-armhf`) `s:` cannot express it — map the flag to
-       the upstream filename suffix in `src_unpack` and unpack/rename only that file:
-       `local suffix="x64"; if use arm ; then suffix="armhf"; elif use x86 ; then suffix="x86"; fi`
-       then `unpack {{ .Values.p }}-${suffix}.tgz` + `mv {{ .Values.p }}-${suffix} "${S}"` (render
-       `.Values.p`, §3.35; the `${suffix}` is bash and stays). A `usex` chain reads fine at two
-       arches and stops at three — the review that added ARM is what moved it to the mapping form.
+     - **Arch gating**: `use: amd64` / `use: x86` / `use: arm` on the `assets:` entries with the
+       same flags in `iuse` (claude-code-bin, pi-bin). A USE-gated `SRC_URI` fetches and unpacks
+       exactly ONE tarball on a given machine, so do not hand-pick the file: keep the default
+       `src_unpack` and fix only the differing unpack root, in the hook —
+       `post_src_unpack() { mv {{ .Values.p }}-* "${S}" || die; }` (geaaru on
+       macaroni-os/kit-fixups#719: "Using SRC_URI with USE means that … Portage will unpack the
+       selected tarball. Eventually if the `S` is not managed correctly you can add a
+       `post_src_unpack` where you rename"). The wildcard covers every arch suffix
+       (`-x64`/`-x86`/`-armhf`) in one line and is just §3.3's "keep default src_unpack behavior
+       where possible" applied — the same wildcard hook shape as `simple-github.tmpl`'s generated
+       `post_src_unpack` (§3.30/§3.36) and the passt spec (§3.45). The hand-written name mapping
+       (`local suffix="x64"; if use arm ; then suffix="armhf"; elif use x86 ; …` +
+       `unpack {{ .Values.p }}-${suffix}.tgz`) cost a review round. `dev-lang/go`'s selecting
+       `src_unpack` is the precedent only for the case where a COMMON source tarball is unpacked
+       next to an arch-specific bootstrap — with a fully gated `SRC_URI` there is nothing to select.
+       One thing the wildcard hides: it assumes a single unpacked root, so two flavours gated on the
+       same flag (armel beside armhf) would land two roots and the rename would have to
+       disambiguate.
      - **Venue floors and ABI guesses**: an asset carries ONE `use:` value, so a second flavour of
-       the same arch (armhf vs armel) cannot be XOR-gated — either fetch both under one flag and
-       select in `src_unpack`, or leave the unusable one out. Decide with artifacts, not with the
+       the same arch (armhf vs armel) cannot be XOR-gated — either gate both and disambiguate in
+       `post_src_unpack`, or leave the unusable one out (this package did). Decide with artifacts,
+       not with the
        vendor's page text: `readelf -A` on each binary (`armhf` = `Tag_FP_arch: VFPv3-D16` +
        interpreter `/lib/ld-linux-armhf.so.3`; `armel` = no VFP arg + `/lib/ld-linux.so.3`) against
        the tree's own subarch list (`kits/core-kit/profiles/funtoo/1.0/linux-gnu/arch/arm-32bit/subarch`
@@ -1122,7 +1131,7 @@ Known rough edges:
 | `<cat>/<pn>` is missing from unstable and NO kit ever carried it (`emerge -s <pn>` → 0 hits) | new autogen entry/cluster + merge atom in kit-fixups (§3.66); a dormant upstream with no machine-readable feed at all ⇒ pinned `builtin-noop` with explicit `assets:`, and a prose HTML download page is a usable `builtin-dirlisting` version source as long as every asset pins its own `url` (§3.69) |
 | prebuilt binary prints `QA Notice: … writable and executable sections` (`RWX --- --- <path>`) | unfixable spec-side in this portage: `install-qa-check.d/10executable-issues` never filters its scanelf list by `QA_WX_LOAD`/`QA_EXECSTACK` (three-variant probe, identical output) — keep `QA_PREBUILT`, drop the dead `QA_WX_LOAD`, disclose the notice (§3.67) |
 | `LICENSE="<proprietary>"` has no file in `core-kit/licenses` | check `core-kit/profiles/license_groups` first: absent from every group ⇒ accepted by `ACCEPT_LICENSE="* -@EULA Oracle-BCLA-JavaSE"` with no `package.license` seeding; only `@EULA` members (NVIDIA-CUDA) need it (§3.67) |
-| per-arch prebuilt tarballs unpack to different roots (`<pn>-<pv>-x64` vs `-x86` vs `-armhf`) | `assets[].use: amd64|x86|arm` + the same flags in `iuse` (claude-code-bin/pi-bin; `dev-lang/go` for >2 flavours) and a `src_unpack` that maps USE→suffix: `if use arm ; then suffix="armhf"; elif use x86 ; then suffix="x86"; fi` then `mv {{ .Values.p }}-${suffix} "${S}"` — `s:` cannot be arch-conditional. No build for a venue the tree has? Declare `REQUIRED_USE="|| ( amd64 arm x86 )"` and disclose it as unexercised (§3.67) |
+| per-arch prebuilt tarballs unpack to different roots (`<pn>-<pv>-x64` vs `-x86` vs `-armhf`) | `assets[].use: amd64|x86|arm` + the same flags in `iuse` (claude-code-bin/pi-bin), keep the DEFAULT `src_unpack` (a USE-gated SRC_URI unpacks only the selected tarball) and rename the root in the hook: `post_src_unpack() { mv {{ .Values.p }}-* "${S}" || die; }` — no per-arch name mapping (§3.67). No build for a venue the tree has? Declare `REQUIRED_USE="|| ( amd64 arm x86 )"` and disclose it as unexercised |
 
 ## 5. Verification standard (per PR)
 
