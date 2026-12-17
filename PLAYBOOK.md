@@ -1082,6 +1082,48 @@ Known rough edges:
      upstream version has not moved: that separates "I changed the version source" from "I changed
      the artifact", which is the thing a reviewer actually needs to trust.
 
+ 70. **Porting a Gentoo EAPI 8 source ebuild to Macaroni EAPI 7 — check-reqs, dot-a, dosym and
+     self-dependency traps** (java-kit `dev-java/openjdk` #963, 2026-12-17, Gentoo
+     `openjdk-25.0.5.1_p2` / `openjdk-27.0.1.1_p4` precedent):
+     - **EAPI 7, not 8.** Macaroni `check-reqs.eclass` supports EAPI 0–7 only (`case ${EAPI}`
+       dies on 8); a Gentoo EAPI 8 ebuild inheriting check-reqs must render EAPI 7. Replace EAPI 8
+       helpers: `usev` → `usex`, `use !flag` → `! use flag`.
+     - **`dot-a.eclass` is absent from the Macaroni tree.** Drop the inherit and the
+       `lto-guarantee-fat`/`strip-lto-bytecode` calls; Gentoo's `filter-lto` already disables LTO,
+       so the static-libs image copy stays but the LTO strip steps are inert.
+     - **Macaroni `dosym` helper takes only two arguments (no `-r`).** Replace `dosym -r target
+       link` with the equivalent explicit relative target (e.g. source openjdk's cacerts link is
+       `../../../../../etc/ssl/certs/java/cacerts` from `/usr/lib64/openjdk-25/lib/security`).
+     - **A self atom in DEPEND is a circular dependency in Macaroni Portage 4.0.2.** Gentoo's
+       `|| ( dev-java/openjdk-bin:${SLOT} dev-java/openjdk:${SLOT} )` makes the package depend on
+       itself; drop the self atom and keep `dev-java/openjdk-bin:${SLOT}` only. `src_configure`
+       still checks `has_version dev-java/openjdk:${SLOT}` first for a previously installed source
+       JDK.
+     - **OpenJDK GA tags lack the build number.** `jdk-25.0.5.1-ga` / `jdk-27.0.1.1-ga` carry no
+       `+N`; use `builtin-github query: tags` with `num_pages: 3` (page 2 holds the GA tags),
+       `match` on `-ga` tags only (pre-GA `+N` build tags excluded), and a regex transform pinning
+       `${1}_p2` / `${1}_p4` to the current GA builds (`25.0.5.1+2`, `27.0.1.1+4`). Version
+       selection tracks GA tags; a future GA tag bump updates the version but the build suffix must
+       be updated with it — note that in the spec comment.
+     - **Source install path vs `java-vm_revdep-mask`.** Source openjdk installs under
+       `/usr/$(get_libdir)/openjdk-${SLOT}` (Macaroni `lib64` on amd64, `lib` on arm/riscv), not
+       `/opt/${P}`; pass `${dest}` to `java-vm_revdep-mask` instead of relying on the eclass default.
+       The env.sh payload uses `$(get_libdir)` so `java-vm_install-env` resolves the right libdir at
+       install time.
+     - **Hidden `.systemPrefs` is missed by `cp -pPR *`.** Gentoo's glob does not copy hidden dirs;
+       use `cp -pPR * .systemPrefs "${ddest}"` (verified present in the installed tree).
+     - **Macaroni profiles have no ppc64 arch directory.** Gentoo's arm/ppc64 bootstrap assets are
+       kept gated by `arm`/`ppc64` USE (tar roots `openjdk-bootstrap-25.0.4.1_p1/` and
+       `openjdk-bootstrap-25_p36/` match the `JDK_HOME` bootstrap path); disclose the unexercised
+       ppc64 surface rather than claiming a build.
+     - **Sandbox dependency traps seen while building the cups chain** (not part of the java-kit
+       PR): upstream `nss-3.134` source lacks `cmd/signtool` while the tree ebuild's `nssutils`
+       still lists it; upstream `cups-2.4.20` `cups/dest.c` `_cups_getdata_s` lacks the
+       `num_local`/`local_dests` fields the same file uses; `poppler-26.10.0` configure requires
+       `libbrotlidec` 1.1 but the tree poppler DEPEND does not declare `app-arch/brotli`. Patch the
+       sandbox tree copy only (documented dirt, restore after), and disclose the workarounds in the
+       PR body.
+
 ## 4. Fix-pattern quick table
 
 | Symptom | Standard answer |
@@ -1123,6 +1165,10 @@ Known rough edges:
 | prebuilt binary prints `QA Notice: … writable and executable sections` (`RWX --- --- <path>`) | unfixable spec-side in this portage: `install-qa-check.d/10executable-issues` never filters its scanelf list by `QA_WX_LOAD`/`QA_EXECSTACK` (three-variant probe, identical output) — keep `QA_PREBUILT`, drop the dead `QA_WX_LOAD`, disclose the notice (§3.67) |
 | `LICENSE="<proprietary>"` has no file in `core-kit/licenses` | check `core-kit/profiles/license_groups` first: absent from every group ⇒ accepted by `ACCEPT_LICENSE="* -@EULA Oracle-BCLA-JavaSE"` with no `package.license` seeding; only `@EULA` members (NVIDIA-CUDA) need it (§3.67) |
 | per-arch prebuilt tarballs unpack to different roots (`<pn>-<pv>-x64` vs `-x86` vs `-armhf`) | `assets[].use: amd64|x86|arm` + the same flags in `iuse` (claude-code-bin/pi-bin; `dev-lang/go` for >2 flavours) and a `src_unpack` that maps USE→suffix: `if use arm ; then suffix="armhf"; elif use x86 ; then suffix="x86"; fi` then `mv {{ .Values.p }}-${suffix} "${S}"` — `s:` cannot be arch-conditional. No build for a venue the tree has? Declare `REQUIRED_USE="|| ( amd64 arm x86 )"` and disclose it as unexercised (§3.67) |
+| Gentoo EAPI 8 source ebuild inherits `check-reqs`/`dot-a` and uses `dosym -r` | render EAPI 7 (Macaroni `check-reqs` supports 0–7 only; `usev`→`usex`, `use !flag`→`! use flag`); drop `dot-a` (absent in tree; `filter-lto` already disables LTO); replace `dosym -r` with an explicit relative target (§3.70) |
+| source ebuild DEPEND carries its own `dev-java/openjdk:${SLOT}` atom alongside `openjdk-bin` | Macaroni Portage 4.0.2 reports a circular dependency on the self atom; drop the self atom, keep `dev-java/openjdk-bin:${SLOT}`, and keep the `has_version dev-java/openjdk:${SLOT}` boot-JDK check in `src_configure` (§3.70) |
+| OpenJDK source tags are `jdk-<ver>-ga` (no build number) plus pre-GA `+N` tags | `builtin-github query: tags`, `num_pages: 3`, `match` GA tags only, regex transform `${1}_p2`/`${1}_p4` pinned to the current GA builds; version tracks GA tags, build suffix needs updating on a future GA bump (§3.70) |
+| cups dependency chain fails in sandbox on nss/cups/poppler tree bugs | patch only the sandbox tree copy: remove `signtool` from nss-3.134 `nssutils` (upstream 3.134 lacks `cmd/signtool`), add cups-2.4.20 `cups-getdata-local.patch` (dest.c struct missing `num_local`/`local_dests`), install `app-arch/brotli` manually for poppler's `libbrotlidec` configure requirement; disclose as sandbox-only dirt (§3.70) |
 
 ## 5. Verification standard (per PR)
 
