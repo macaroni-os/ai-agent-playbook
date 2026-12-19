@@ -1091,6 +1091,65 @@ Known rough edges:
      upstream version has not moved: that separates "I changed the version source" from "I changed
      the artifact", which is the thing a reviewer actually needs to trust.
 
+  71. **QEMU mkvenv pip failure: dotted Python metadata on Python 3.9 + latest-release qemu spec**
+      (core-server-kit `app-emulation/qemu` #667, 2026-12-19; sandbox `mark-contrib-667`):
+      - **mkvenv's `qemu.qmp>=0.0.5` check fails on Python 3.9 even when dev-python/qemu-qmp is installed.**
+        The wheel dist-info directory is PEP503-normalized `qemu_qmp-0.0.6.dist-info`; Python 3.9
+        `importlib.metadata` `Prepared.normalize` only replaces `-` with `_` (dots preserved), so
+        `distribution("qemu.qmp")` raises PackageNotFoundError and mkvenv falls back to `pip install`
+        (which hits Macaroni's `dev-python/pip` `--user` guard). Python 3.10+ normalizes dots to
+        underscores and finds either directory. Fix spec-side: `src_install()` calls
+        `distutils-r1_src_install` then renames the `qemu_qmp-*.dist-info` directory to
+        `qemu.qmp-<ver>.dist-info`; verified `distribution("qemu.qmp").version` → `0.0.6` on Python 3.9
+        and the generated qemu-qmp ebuild installs/merges rc 0.
+      - **`dev-python/qemu-python` is a fixed-version package (0.6.1.0a1) built from qemu's `python/`
+        tree.** Gentoo ebuild version syntax rejects `0.6.1.0a1`; use `0.6.1.0_alpha1`. Upstream
+        `python/VERSION` stays 0.6.1.0a1 across qemu 11.0.0/11.0.2/11.2.0, but 11.2.0's python
+        `setup.cfg` requires Python >=3.12 while the tree runs 3.9 — pin the `builtin-github` tag
+        `v11.0.2` (latest tree version supporting >=3.9) with `github.match: '^v11\.0\.2$'` and a
+        regex transform to `0.6.1.0_alpha1`. Use `simple.tmpl` with a custom `post_src_unpack`
+        (`mv qemu-qemu-* "${WORKDIR}/{{ .Values.p }}" || die`, rendered
+        `${WORKDIR}/qemu-python-0.6.1.0_alpha1`) and `s: '${WORKDIR}/{{ .Values.p }}/python'`,
+        so `${S}` is the python tree root and distutils-r1 phases run at `${S}` without per-phase
+        `cd`. Review correction: `simple-github.tmpl`'s default `post_src_unpack` runs
+        `mv qemu-qemu-* ${S}` and fails when `s:` is `${WORKDIR}/{{ .Values.p }}/python` because that
+        directory does not exist yet at unpack time; `simple.tmpl` has no default `post_src_unpack`,
+        avoiding a duplicate function definition. License GPL-2; RDEPEND only
+        `dev-python/qemu-qmp[${PYTHON_USEDEP}]`; DEPEND `${RDEPEND}`.
+      - **qemu-qmp/qemu-python file conflicts.** qemu's `qemu_python_install` installs
+        `python_domodule python/qemu` + `qmp-shell`/`qemu-ga-client` scripts; fix spec-side to install
+        only `scripts/kvm/vmxcap` (modules/scripts come from the new packages). Verified generated
+        qemu-11.2.0 merge rc 0 with both packages installed and no collision, so no RDEPEND blockers
+        are needed (review ask: "drop the conflict line"). The old qemu-10.2.2 python USE install
+        still overlaps qemu/qmp/machine/utils, but that frozen older release is outside the kept
+        latest-release spec.
+      - **qemu spec latest release only, no revision bump** (review ask: "reduce all these changes
+        keeping only the last release without revision bump"): stay in the existing
+        `emulation_modules` cluster as one `qemu` entry selecting latest 11.2.0, no selector tracks,
+        no dedicated cluster, no revision bump; merge atom back to single
+        `- pkg: app-emulation/qemu` (no conditions/max_versions). BDEPEND adds
+        `dev-python/qemu-qmp[${PYTHON_USEDEP}]` and `dev-python/qemu-python[${PYTHON_USEDEP}]`;
+        `src_prepare` seds `pythondeps.toml` `"qemu" = { path = "python/" }` →
+        `"qemu" = { accepted = ">=0.6.1.0a1" }` (removes mkvenv's `pip install -e python/`; qemu.qmp
+        line stays, satisfied by installed qemu-qmp).
+      - **qemu 11.2.0 build traps fixed spec-side**: drop absorbed
+        `qemu-9.2.0-capstone-include-path.patch` (upstream 11.2.0 already uses
+        `capstone/capstone.h` in `meson.build` and removed the compat-header context); drop
+        `$(conf_notuser glusterfs)` (option removed in upstream 11.2.0); add `--disable-qemu-vnc`
+        (tools-only build has `--disable-system` and `--disable-xkbcommon`, so qemu-vnc's
+        `libqemuui` lacks generated ui trace/keymaps; captured ninja failure without the option:
+        missing `trace/trace-ui.h` and `ui/input-keymap-atset1-to-linux.c.inc`). Add
+        `qemu-11.2.0-python39-311.patch`: `configure` `check_py_version` from
+        Python >=3.12 to >=3.9 and `mkvenv.py` `tomllib` fallback to `tomli`; configure verified on
+        Python 3.11 and 3.9; full qemu-11.2.0 build verified on tree Python 3.9 and on the
+        `mark-experimental` Python 3.11 profile (`mark-devkit 0.39.2 ego config migrate`, `ego sync`,
+        `ego profile python 3.11`; experimental image GCC 16.2.0 failed compiling ipxe dependency, so
+        switched `gcc-config` to 12.3.0 for the build).
+      - **New packages need release-branch merge atoms** (python-modules-kit): mark-xl/mark-iii carry
+        `merge.kit.d/python_autogen.yml`, mark-31 carries `merge.kit.d/python.yml` only (no
+        python_autogen.yml) — edit the file that exists; load-verify with autogen-thin using the
+        branch kitfile + mark-unstable spec renders cmp-identical to the mark-unstable render.
+
 ## 4. Fix-pattern quick table
 
 | Symptom | Standard answer |
@@ -1132,6 +1191,10 @@ Known rough edges:
 | prebuilt binary prints `QA Notice: … writable and executable sections` (`RWX --- --- <path>`) | unfixable spec-side in this portage: `install-qa-check.d/10executable-issues` never filters its scanelf list by `QA_WX_LOAD`/`QA_EXECSTACK` (three-variant probe, identical output) — keep `QA_PREBUILT`, drop the dead `QA_WX_LOAD`, disclose the notice (§3.67) |
 | `LICENSE="<proprietary>"` has no file in `core-kit/licenses` | check `core-kit/profiles/license_groups` first: absent from every group ⇒ accepted by `ACCEPT_LICENSE="* -@EULA Oracle-BCLA-JavaSE"` with no `package.license` seeding; only `@EULA` members (NVIDIA-CUDA) need it (§3.67) |
 | per-arch prebuilt tarballs unpack to different roots (`<pn>-<pv>-x64` vs `-x86` vs `-armhf`) | `assets[].use: amd64|x86|arm` + the same flags in `iuse` (claude-code-bin/pi-bin), keep the DEFAULT `src_unpack` (a USE-gated SRC_URI unpacks only the selected tarball) and rename the root in the hook: `post_src_unpack() { mv {{ .Values.p }}-* "${S}" || die; }` — no per-arch name mapping (§3.67). No build for a venue the tree has? Declare `REQUIRED_USE="|| ( amd64 arm x86 )"` and disclose it as unexercised |
+| mkvenv fails `qemu.qmp>=0.0.5` on Python 3.9 even with dev-python/qemu-qmp installed | dotted distribution name: wheel dist-info `qemu_qmp-0.0.6.dist-info`; Python 3.9 metadata preserves dots, so rename dir to `qemu.qmp-0.0.6.dist-info` in `src_install` (Python 3.10+ normalizes dots; §3.71) |
+| qemu configure fails `pip install qemu.qmp` with Macaroni `--user` guard | add dev-python/qemu-qmp/qemu-python BDEPEND + sed pythondeps.toml qemu path to accepted `>=0.6.1.0a1`; `qemu_python_install` only vmxcap; no RDEPEND blockers after file-conflict check (§3.71) |
+| qemu-python-0.6.1.0a1 ebuild invalid package syntax | Gentoo version `0.6.1.0_alpha1`; pinned tag v11.0.2 (python floor >=3.9; 11.2.0 needs >=3.12); `simple.tmpl` + custom `post_src_unpack` (`mv qemu-qemu-* "${WORKDIR}/{{ .Values.p }}"`, rendered `${WORKDIR}/qemu-python-0.6.1.0_alpha1`) + `s: '${WORKDIR}/{{ .Values.p }}/python'`, no per-phase cd (§3.71) |
+| qemu 11.2.0 prepare fails capstone patch / configure unknown `--disable-glusterfs` / tools build fails qemu-vnc | drop absorbed capstone patch; drop glusterfs option; add `--disable-qemu-vnc` (tools-only build lacks generated ui trace/keymaps: `--disable-system` + `--disable-xkbcommon`); patch configure check to >=3.9 + mkvenv tomli fallback (verified configure py3.11/py3.9 and full build py3.9 + py3.11; §3.71) |
 
 ## 5. Verification standard (per PR)
 
