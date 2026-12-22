@@ -17,6 +17,7 @@ the conventions the maintainers actually asked for.
 | [COREKIT-KICKOFF.md](COREKIT-KICKOFF.md) | living session-handoff for the core-kit autogen epic (mark-issues#880) loop: child-issue board + sandbox map + task order — refresh every session |
 | [AIKIT-KICKOFF.md](AIKIT-KICKOFF.md) | living session-handoff for the ai-kit Maya/Strata epic (mark-issues#930) loop: board + sandbox map + task order — refresh every session |
 | [PCRE2-KICKOFF.md](PCRE2-KICKOFF.md) | living session-handoff for the PCRE1→PCRE2 autogen conversion epic (mark-issues#931) loop: board + sandbox map + task order — refresh every session |
+| [JAVA-KIT-KICKOFF.md](JAVA-KIT-KICKOFF.md) | living session-handoff for the java-kit modernization epic (mark-issues#955) loop: child-issue board + sandbox map + task order — refresh every session |
 
 ## Quick start
 1. `git clone` this repo on your workstation.
