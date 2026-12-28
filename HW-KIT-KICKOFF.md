@@ -1,0 +1,791 @@
+# HW-KIT-KICKOFF — core-hw-kit autogen epic loop (macaroni-os/mark-issues#1067)
+
+Living session-handoff for the #1067 epic loop: board state + sandbox map + task order. **Refresh
+this every session** (same discipline as COREKIT-KICKOFF.md / JAVA-KIT-KICKOFF.md). Conventions:
+PLAYBOOK.md §3.52 (epic→children workflow), §3 conversions, §3.66/§3.67 (new package / prebuilt
+binary shapes), §3.69 (dirlisting HTML download pages), §5 verification, §6 one-container rule,
+§8 feedback sweep.
+
+## Mission
+
+Epic #1067 (geaaru, 2026-12-27): complete the autogen of all `core-hw-kit` packages. The epic is
+split into 84 per-package child issues (#1069–#1152), created and linked as GitHub sub-issues by
+org-tekeli-borisp on 2026-12-28 (all OPEN, unclaimed at session start). Each child carries the
+current tree ebuild versions captured from `macaroni-os/core-hw-kit@mark-unstable` on 2026-12-28
+and the conversion instructions. Conversions need NO release-branch follow-up PRs (§3.38: the
+kit-fixups release branches carry merge-atom recipes pointing at `kit@mark-unstable`).
+
+Existing autogen clusters in `core-hw-kit/autogen.kit.d/base.yml`: `iucode_tool`, `fwupd` /
+`fwupd-efi`, `upower`, `power-profiles-daemon`, `ddcutil`, `ipxe` (PR macaroni-os/kit-fixups#733
+merged 2026-12-26). Legacy merge atoms in `core-hw-kit/merge.kit.d/base.yml`: 84 atoms (the
+children). `core-hw-kit/merge.kit.d/base_autogen.yml` currently carries 7 atoms (`app-misc/ddcutil`,
+`sys-apps/fwupd`, `sys-apps/fwupd-efi`, `sys-apps/iucode_tool`, `sys-firmware/ipxe`,
+`sys-power/power-profiles-daemon`, `sys-power/upower`).
+
+The epic's final task: check the `sys-firmware/*` packages (#1119–#1152) for maintenance and
+consumer usage; where a package is no longer needed, propose dropping its atom from `base.yml`
+instead of autogening it (maintainer decision, §9).
+
+## Board (captured 2026-12-28; re-verify via API at session start)
+
+| state | package | child | PR |
+|---|---|---|---|
+| **MERGED 2026-12-28 17:38:57Z** | `sys-apps/hwdata` | #1102 | macaroni-os/kit-fixups#741 (issue #1102 auto-closed via `Closes:`) |
+| **MERGED 2026-12-28 21:13:09Z** (after review fix) | `sys-apps/hwloc` | #1094 | macaroni-os/kit-fixups#742 @ `0b17e68` (review `Drop subslot please` answered; issue #1094 auto-closed via `Closes:`) |
+| **OPEN — rebased onto `4b7db03`, mergeable UNKNOWN at capture** | `dev-libs/libusb` | #1079 | macaroni-os/kit-fixups#743 @ `7742b84` (`libusb-autogen-1079-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — rebased onto `4b7db03`, mergeable UNKNOWN at capture** | `app-pda/libimobiledevice-glue` | #1075 | macaroni-os/kit-fixups#744 @ `8cce8f5` (`libimobiledevice-glue-autogen-1075-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — rebased onto `4b7db03`, mergeable UNKNOWN at capture** | `app-pda/libusbmuxd` | #1077 | macaroni-os/kit-fixups#745 @ `f332498` (`libusbmuxd-autogen-1077-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — rebased onto `4b7db03`, mergeable UNKNOWN at capture** | `sys-apps/smartmontools` | #1104 | macaroni-os/kit-fixups#746 @ `0512b2a` (`smartmontools-autogen-1104-maya-xs`; 6 files incl. flat `autogen.kit.d/smartmontools/` payload, one commit, `ai_ass`) |
+| **OPEN — rebased onto `4b7db03`, mergeable UNKNOWN at capture** | `sys-apps/dtc` | #1101 | macaroni-os/kit-fixups#747 @ `e4502a9` (`dtc-autogen-1101-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **MERGED 2026-12-28 23:01:43Z** | `sys-apps/dmidecode` | #1091 | macaroni-os/kit-fixups#752 @ `5eb866fa` (merged commit `4b7db03`; issue #1091 auto-closed via `Closes:`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `app-pda/libplist` | #1076 | macaroni-os/kit-fixups#754 @ `af3b6d5` (`libplist-autogen-1076-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `app-admin/sysstat` | #1070 | macaroni-os/kit-fixups#755 @ `0615833` (`sysstat-autogen-1070-maya-xs`; 4 files incl. flat `autogen.kit.d/sysstat/sysstat.init.d`, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `dev-libs/libmodbus` | #1080 | macaroni-os/kit-fixups#756 @ `cb216f1` (`libmodbus-autogen-1080-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `net-wireless/wireless-regdb` | #1089 | macaroni-os/kit-fixups#757 @ `2d9f296` (`wireless-regdb-autogen-1089-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/cpuid` | #1100 | macaroni-os/kit-fixups#758 @ `936470d` (`cpuid-autogen-1100-maya-xs`; 4 files incl. flat `autogen.kit.d/cpuid/cpuid-20260503-Makefile.patch`, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-boot/os-prober` | #1107 | macaroni-os/kit-fixups#760 @ `b9ea9c3` (`os-prober-autogen-1107-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `net-wireless/b43-fwcutter` | #1083 | macaroni-os/kit-fixups#761 @ `914d38c` (`b43-fwcutter-autogen-1083-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `dev-libs/libusb-compat` | #1081 | macaroni-os/kit-fixups#762 @ `364b63e` (`libusb-compat-autogen-1081-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-libs/libsmbios` | #1111 | macaroni-os/kit-fixups#764 @ `fa08e0e` (`libsmbios-autogen-1111-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-libs/libieee1284` | #1109 | macaroni-os/kit-fixups#767 @ `1850497` (`libieee1284-autogen-1109-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/fxload` | #1093 | macaroni-os/kit-fixups#774 @ `c66fec5` (`fxload-autogen-1093-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-power/pm-quirks` | #1117 | macaroni-os/kit-fixups#770 @ `b16a8ce` (`pm-quirks-autogen-1117-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-power/iasl` | #1098 | macaroni-os/kit-fixups#772 @ `f1b3f03` (`iasl-autogen-1098-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-power/pm-utils` | #1118 | macaroni-os/kit-fixups#776 @ `220bf50` (`pm-utils-autogen-1118-maya-xs`; 19 files incl. flat `autogen.kit.d/pm-utils/` payload, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `net-wireless/irda-utils` | #1087 | macaroni-os/kit-fixups#780 @ `02949d1` (`irda-utils-autogen-1087-maya-xs`; 18 files incl. flat `autogen.kit.d/irda-utils/` payload, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/sgabios` | #1122 | macaroni-os/kit-fixups#782 @ `ef2eb5f` (`sgabios-autogen-1122-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/seabios-bin` | #1124 | macaroni-os/kit-fixups#783 @ `fccae36` (`seabios-bin-autogen-1124-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/edk2-ovmf-bin` | #1120 | macaroni-os/kit-fixups#785 @ `c48b6b1` (`edk2-ovmf-bin-autogen-1120-maya-xs`; 3 files, one commit, `ai_ass`; rebased onto `0b5cac99`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/seabios` | #1123 | macaroni-os/kit-fixups#787 @ `1b1e150` (`seabios-autogen-1123-maya-xs`; 12 files incl. flat `autogen.kit.d/seabios/` payload, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining children #1069–#1152 | — | — |
+| Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
+| MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
+| OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
+
+## Sandbox map
+
+- **`mark-contrib-1067` — THIS loop's dedicated container (Incus).** Created 2026-12-28 by
+  publishing `mark-contrib-1066/clean-base` (snapshot taken 2026-12-27) to alias
+  `contrib-base-1067` and launching `mark-contrib-1067`; `/kit-fixups` pulled to upstream
+  `mark-unstable` `ebce21e4` (2026-12-28 09:05Z, zsh PR #740 merge); kit trees clean; mark-devkit
+  0.36.1; git identity `borisp` / `boris.pigin@gmail.com`; `/root` exists; egress 200; `clean-base`
+  snapshot renewed 2026-12-28 10:54 CET. Fork URL `org-tekeli-borisp/macaronios-kit-fixups`
+  (push by explicit URL; fork `mark-unstable` is at `4ab0799b` 2026-12-23, older than upstream —
+  branch from upstream `ebce21e4`).
+- Other containers (do NOT touch): `mark-contrib-1066` RUNNING (previous session / zsh #1068
+  loop; its `clean-base` snapshot was the clone source), `mark-contrib-963` RUNNING (java-kit
+  #963 loop), `mark-contrib-964` STOPPED (java-kit sibling), `mark-contrib-965` RUNNING (oracle
+  #965 sibling), `mark-contrib-667` RUNNING (qemu #667 loop), `mark-contrib-667-exp` RUNNING
+  (qemu experimental venue), `mark-contrib-1065` STOPPED (lisp-scheme #1065 closed),
+  `mark-contrib` STOPPED (shared/contested), `mark-experimental-template` RUNNING,
+  `mark-unstable-template` STOPPED.
+- Exec pattern: plain `incus exec mark-contrib-1067 -- bash -c "..."` works here (no newgrp pipe
+  needed); base64 scripts for any command touching `$`; `--env` BEFORE `--`; token inline URL
+  silenced; no `--ask` in detached emerges.
+
+## Feedback scope (owner rule, §7dd)
+
+Our model trailer: `LLM-assisted-by: DeepSeek V4.1 1214 · Maya-XS/M via OpenCode`; branch names
+carry the model tag (`*-maya-xs`). Process review comments ONLY on PRs whose head commit trailer
+matches this model id. Open PRs sweep 2026-12-28: ai-agent-playbook#40 (qemu #667, trailer
+`DeepSeek V4.1 · Maya-S (748B MoE, 1M Kontext)`), ai-agent-playbook#39 (java-kit #963, same
+trailer), ruby-kit#226, gnome-kit#1031–#1033 (gnome-todo #675), net-kit#2476 (networkmanager) —
+no review comments or reviews on any; kit-fixups has no open PRs by org-tekeli-borisp. PR #740
+(zsh #1068) merged 2026-12-28 09:05Z with trailer `DeepSeek V4.1 - Maya-XS/S/M` (previous
+session, not ours).
+
+## Task order (suggested)
+
+1. **Simple tracked GitHub-release conversions first**: `sys-apps/hwdata` #1102 (first, in
+   flight), `sys-apps/smartmontools` #1104 (releases `RELEASE_7_5`, asset
+   `smartmontools-7.5.tar.gz`; tag transform needed), `sys-apps/hwloc` #1094 (releases
+   `hwloc-2.16.0`, assets tar.bz2/tar.gz), `dev-libs/libusb` #1079 (releases `v1.0.30`, asset
+   `libusb-1.0.30.tar.bz2`), `app-pda/libplist` #1076 (releases `2.9.1`, asset
+   `libplist-2.9.1.tar.bz2`), `sys-power/nut` #1116 (releases `v2.8.5`, asset
+   `nut-2.8.5.tar.gz`), `net-wireless/bluez` #1084 (releases `5.88`, no assets → tarball
+   recovery), `app-pda/libimobiledevice` #1074 / `libimobiledevice-glue` #1075 / `libusbmuxd`
+   #1077, `net-wireless/iwd` #1088 (tree 3.6/3.8), `net-wireless/wireless-regdb` #1089 (tree
+   20190603 old), `app-admin/sysstat` #1070 (tree 12.7.7), `sys-power/acpid` #1113 (tree
+   2.0.31), `sys-block/gparted` #1106 (tree 1.5.0), `sys-boot/os-prober` #1107, `sys-libs/freeipmi`
+   #1108, `sys-power/apcupsd` #1114, `app-misc/lirc` #1078, `dev-libs/libmodbus` #1080,
+   `sys-apps/i2c-tools` #1095, `sys-apps/lm_sensors` #1096, `sys-apps/usb_modeswitch` #1105,
+   `sys-apps/lshw` #1097, `sys-apps/flashrom` #1092, `sys-apps/dmidecode` #1091,
+   `sys-apps/dtc` #1101, `sys-apps/cpuid` #1100.
+2. **Dormant/special cases after tracked ones**: `app-admin/hddtemp` #1069 (savannah, complex
+   legacy patches/readme/systemd), `app-laptop/hdapsd` #1071, `radeontool` #1072, `tp_smapi`
+   #1073, `sys-apps/dmapi` #1090, `fxload` #1093, `setserial` #1103, `dev-libs/libusb-compat`
+   #1081, `sys-libs/libieee1284` #1109, `libraw1394` #1110, `libsmbios` #1111, `sys-power/acpi`
+   #1112, `hibernate-script` #1115, `pm-quirks` #1117, `pm-utils` #1118, `net-wireless/b43-fwcutter`
+   #1083, `bluez-tools` #1085, `bluez-hcidump` #1086, `irda-utils` #1087. Check upstream listings
+   before conceding pinned `builtin-noop` (§3.2/§3.69); dormant upstream with no machine-readable
+   feed → pinned noop with justification.
+3. **Maintainer-decision/stale atoms**: `dev-libs/libwacom` #1082 (no ebuild found in tree —
+   stale atom; verify whether package should be served or drop atom), `virtual/libusb:1` #1099
+   (virtual atom — check whether autogen or drop/virtual handling), firmware list #1119–#1152
+   (final task: check maintained/used by other packages; propose dropping atoms in `base.yml`
+   instead of autogen where not needed). Related open issue macaroni-os/mark-issues#454 for
+   `sys-firmware/sof-firmware[tools]` glibc-2.34.
+4. Feed new conventions back into PLAYBOOK.md (if core-hw-kit conversions reveal new traps).
+
+## Loop recipe (per package)
+
+Claim-comment on child issue → one foreground subagent (briefing = §2 + §3 + §5 + §7 verbatim
+refs + container it owns + fork URL + trailer + `--input` PR creation) → reproduce baseline tree
+ebuild build first → autogen-thin identity proof (artifact-exists assert, selected version log) +
+deployed generated build + smoke + `cmp` byte-identity → one-commit PR with `Closes:` on the
+child + `ai_ass` → orchestrator re-verifies public state (§6) and updates THIS file + epic
+comment when merged.
+
+## Freshness notes
+
+- 2026-12-28: epic children created 07:07–07:11Z by org-tekeli-borisp; first claim comment on
+  #1102 (`sys-apps/hwdata`) posted; `mark-contrib-1067` created from `mark-contrib-1066/clean-base`,
+  `/kit-fixups` pulled to `ebce21e4`, `clean-base` renewed 10:54 CET; no pending review comments
+  on open PRs.
+- 2026-12-28 later: #1102 conversion verified and PR macaroni-os/kit-fixups#741 opened @
+  `e7697b56` (one commit, 3 files: autogen base.yml +32, merge base.yml -1, merge
+  base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:hwdata-autogen-1102-maya-xs`). Evidence captured:
+  baseline `hwdata-0.376` build rc 0 (2356 pci vendor lines); autogen-thin selected `0.414`
+  (artifact exists, 577 B/27 lines, bash -n rc 0, no template residue); tarball recovery
+  equivalence api.github.com tarball vs archive tag diff rc 0 (40 files); generated `hwdata-0.414`
+  build rc 0, `pkg-config --modversion hwdata` → 0.414, pci.ids 2527 vendor lines; `cmp` installed
+  ebuild vs generated rc 0 (sha256 `6a144f5a…`); sandbox kit copy restored porcelain clean.
+  No review comments/reviews on #741 at capture time; next task: re-sweep feedback, then pick next
+  tracked package (`sys-apps/hwloc` #1094 or `sys-apps/smartmontools` #1104).
+- 2026-12-28 later: #1094 conversion verified and PR macaroni-os/kit-fixups#742 opened @
+  `38aed5de` (one commit, 3 files: autogen base.yml +97, merge base.yml -1, merge
+  base_autogen.yml +1; `ai_ass`; fork head label accepted). Evidence captured: baseline
+  `hwloc-2.12.1` build rc 0 (lstopo/hwloc-info 2.12.1rc2-git, SONAME libhwloc.so.15);
+  autogen-thin selected `2.16.0` (artifact 1758 B/72 lines, bash -n rc 0, no template residue);
+  official release asset `hwloc-2.16.0.tar.gz` sha512 matches Manifest, root `hwloc-2.16.0`,
+  VERSION greek empty/snapshot=0/date Nov 19 2026/SONAME 15 (tag archive has snapshot=1/greek=rc2
+  developer copy — §3.32 trap); generated `hwloc-2.16.0` build rc 0, lstopo/hwloc-info 2.16.0,
+  SONAME 15, `cmp` installed vs generated rc 0; configure warning `unrecognized options:
+  --disable-netloc` disclosed; official asset omits `contrib/android/assets/lstopo.png` so
+  `doicon` guarded with `if [ -f ... ]` (icon skipped, disclosed); svg USE/cairo svg constraint
+  dropped (§3.65, tree cairo-1.18.4 IUSE lacks svg); sandbox kit copy restored porcelain clean.
+  No review comments/reviews on #741/#742 at capture time.
+- 2026-12-28 later: #1079 conversion verified and PR macaroni-os/kit-fixups#743 opened @
+  `ef5e0d9c` (one commit, 3 files: autogen base.yml +67, merge base.yml -1, merge
+  base_autogen.yml +2; `ai_ass`; fork head label accepted). Evidence captured: baseline
+  `libusb-1.0.28` build rc 0 (`pkg-config --modversion libusb-1.0` → 1.0.28, gcc link test rc 0,
+  runtime `libusb_init` rc -99 without `/dev/bus/usb` then rc 0 with dummy `/dev/bus/usb/001`);
+  autogen-thin selected `1.0.30` (artifact 1204 B/54 lines, bash -n rc 0, no template residue);
+  official `libusb-1.0.30.tar.bz2` sha512 matches Manifest, root `libusb-1.0.30` with top-level
+  configure (tag archive root `libusb-libusb-87a5563` lacks configure — §3.32 trap); generated
+  `libusb-1.0.30` build rc 0, `pkg-config --modversion libusb-1.0` → 1.0.30, gcc/link smoke rc 0,
+  `cmp` installed vs generated rc 0; configure flags `--disable-static --disable-udev
+  --disable-debug-log`, no warnings; sandbox kit copy restored porcelain clean.
+  No review comments/reviews on #741/#742/#743 at capture time; all three still OPEN.
+- 2026-12-28 later: #1075 conversion verified and PR macaroni-os/kit-fixups#744 opened @
+  `5214c050` (one commit, 3 files: autogen base.yml +49, merge base.yml -1, merge
+  base_autogen.yml +2; `ai_ass`; fork head label accepted). Evidence captured: baseline glue
+  `1.3.1` build rc 0 after a disclosed sandbox workaround for tree `libplist-2.4.0` python build
+  failure (`plist.pyx:854:53: undeclared name not builtin: long` — `USE=-python emerge -1
+  =app-pda/libplist-2.4.0` rc 0); installed glue SONAME `libimobiledevice-glue-1.0.so.0`,
+  `pkg-config --modversion libimobiledevice-glue-1.0` → 1.3.1, gcc link/run smoke output `1.3.1`
+  rc 0; autogen-thin selected `1.3.3` (artifact 924 B/36 lines, bash -n rc 0, no template residue);
+  official `libimobiledevice-glue-1.3.3.tar.bz2` sha512 matches Manifest, root
+  `libimobiledevice-glue-1.3.3` with configure/install-sh/ltmain.sh (tag archive root lacks
+  configure — §3.32 trap); generated `1.3.3` build rc 0, SONAME 0, `pkg-config --modversion` →
+  1.3.3, smoke output `1.3.3` rc 0, `cmp` installed vs generated rc 0; verbose rebuild warnings
+  disclosed (`ac-wrapper WANT_AUTOCONF '2.71'` invalid, libtool finish warning), no unrecognized
+  configure options; sandbox kit copy restored porcelain clean. No review comments/reviews on
+  #741/#742/#743/#744 at capture time; all four still OPEN.
+- 2026-12-28 later: #1077 conversion verified and PR macaroni-os/kit-fixups#745 opened @
+  `14fce1f8` (one commit, 3 files: autogen base.yml +50, merge base.yml -1, merge
+  base_autogen.yml +2; `ai_ass`). Evidence captured: baseline `libusbmuxd-2.1.0` build rc 0
+  (installed glue-1.3.3/libplist-2.4.0 satisfy tree RDEPEND bounds), SONAME
+  `libusbmuxd-2.0.so.7`, `pkg-config --modversion libusbmuxd-2.0` → 2.1.0, compile/link smoke
+  rc 0, runtime `usbmuxd_get_device_list rc=-2` (no usbmuxd daemon in sandbox — disclosed
+  honestly), `usbmuxd_device_list_free rc=0`; autogen-thin selected `2.1.1` (artifact 37 lines,
+  bash -n rc 0, no template residue); official `libusbmuxd-2.1.1.tar.bz2` sha512 matches
+  Manifest, root `libusbmuxd-2.1.1` with configure/install-sh/ltmain.sh (tag archive root lacks
+  configure — §3.32 trap); generated `2.1.1` build rc 0, SONAME `libusbmuxd-2.0.so.7`,
+  `pkg-config --modversion` → 2.1.1, compile/link smoke rc 0, runtime rc=-2 disclosed, `cmp`
+  installed vs generated rc 0; slot `0/2.0-6` preserved verbatim vs SONAME 7 disclosed; RDEPEND
+  bounds dropped per §3.65 (`libplist:=`, `libimobiledevice-glue:=`); sandbox kit copy restored
+  porcelain clean. No review comments/reviews on #741–#745 at capture time; all five OPEN.
+- 2026-12-28 later: #1104 conversion verified and PR macaroni-os/kit-fixups#746 opened @
+  `fea5d10b` (one commit, 6 files: autogen base.yml +147, flat `autogen.kit.d/smartmontools/`
+  payload `smartd-r1.rc` +28 / `smartd.confd` +4 / `smartmontools-update-drivedb` +3, merge
+  base.yml -1, merge base_autogen.yml +1; `ai_ass`). Evidence captured: baseline
+  `smartmontools-7.5` build rc 0 (pulled tcp-wrappers-7.6.32, mailutils-3.16, virtual/mailx-1;
+  gnupg-2.3.7 installed), installed `/usr/sbin/smartctl`, `/usr/sbin/smartd`,
+  `/usr/sbin/update-smart-drivedb`, `/etc/init.d/smartd`, `/etc/conf.d/smartd`,
+  `/etc/cron.monthly/smartmontools-update-drivedb`, `/usr/share/smartmontools/drivedb.h`,
+  `/var/db/smartmontools/drivedb.h`; `smartctl --version` rc 0 reports 7.5; `smartctl
+  --scan-open` rc 0 empty (no SMART devices); autogen-thin selected `7.5` (artifact 3362 B/129
+  lines, bash -n rc 0, no template residue; staging files cmp tree files rc 0 each); official
+  `smartmontools-7.5.tar.gz` sha512 matches Manifest, root `smartmontools-7.5` with root
+  autogen.sh/configure/Makefile.in (tag archive root `smartmontools-smartmontools-f276b24/
+  smartmontools` lacks root configure/Makefile.in — §3.32 trap); generated `7.5` build rc 0,
+  `smartctl --version` reports 7.5 r5714, `cmp` installed vs generated rc 0, initd/confd/cron
+  cmp payload rc 0, autogen.sh/configure probe rc 0 no unrecognized options/warnings; docs
+  installed captured; `rc-service smartd start` rc=1 (`start-stop-daemon: failed to start
+  /usr/sbin/smartd`), status stopped rc=3, manual `smartd -d -q nodev0` rc=0 reports no SMART
+  devices in container (disclosed); docs key global vs tree conditional local DOCS disclosed
+  (bash `no match: ChangeL*` warning captured); Manifest after `ebuild manifest` includes tree
+  7.4 entry + generated 7.5 official asset entry; sandbox kit copy restored porcelain clean.
+  No review comments/reviews on #741–#746 at capture time; all six OPEN.
+- 2026-12-28 later: #1101 conversion verified and PR macaroni-os/kit-fixups#747 opened @
+  `a4687f52` (one commit, 3 files: autogen base.yml +80, merge base.yml -1, merge
+  base_autogen.yml +1; `ai_ass`). Evidence captured: baseline `dtc-1.7.2` build rc 0
+  (`dtc --version` → `Version: DTC 1.7.2`, tiny .dts compile rc 0), autogen-thin selected
+  `1.8.1` (artifact 1335 B/77 lines, bash -n rc 0, no template residue; generated SRC_URI
+  api.github.com tarball tag v1.8.1 → dtc-1.8.1-8f48565.tar.gz; `post_src_unpack() { mv
+  dgibson-dtc-* ${S} }`; no S override); tag archive equivalence diff -r -q rc 0 (349 tar
+  entries, 339 files each); generated `dtc-1.8.1` build rc 0 (`dtc --version` → `Version: DTC
+  1.8.1`, tiny .dts compile rc 0, `cmp` installed vs generated rc 0); `ebuild ... compile` rc 0
+  with `Makefile:6: WARNING: Building dtc using make is deprecated...` disclosed; sed Makefile
+  patterns verified against upstream 1.8.1 Makefile; annotated tag nuance disclosed (tag object
+  b9ba360, deref commit 8f48565; distfile suffix commit sha7, unpack root tag-object sha7,
+  wildcard absorbs); sandbox kit copy restored porcelain clean. No review comments/reviews on
+  #741–#747 at capture time; all seven OPEN.
+- **Operator convention correction (2026-12-28):** PR bodies carry `Closes:` + captured evidence
+  only — do NOT append the `LLM-assisted-by:` / `Signed-off-by:` attribution trailer block to
+  PR bodies; that info lives in the commit message only. Future subagent briefings must say so.
+- 2026-12-28 late: PR #741 (`hwdata`) merged 17:38:57Z; PR #742 (`hwloc`) received geaaru
+  review comment `Drop subslot please` (comment ID 5076920369): dropped `slot: '0/15'` from
+  hwloc vars, regenerated ebuild `SLOT="0"`; rebased onto `d773b4e5` after #741 merge keeping
+  both hwdata/hwloc clusters/atoms; regenerated hwloc 2.16.0 slot-0 build rc 0 (lstopo/hwloc-info
+  2.16.0, SONAME libhwloc.so.15, cmp installed vs generated rc 0); hwdata generated cmp installed
+  rc 0; threaded reply posted ID 5078770550; PR #742 merged 21:13:09Z (`e6ee942`), issue #1094
+  auto-closed; #1102 also auto-closed.
+- After #742 merged, remaining #743–#747 were dirty; all rebased onto upstream `e6ee942`
+  (hwdata + hwloc clusters/atoms preserved): conflict markers 0; base.yml diff only each
+  package's appended cluster; base_autogen.yml +1 atom; merge base.yml -1 atom; autogen-thin
+  regenerated each package + hwdata (0.414) + hwloc (2.16.0) with selected versions; generated
+  ebuilds cmp installed ebuilds rc 0 (libusb-1.0.30, glue-1.3.3, libusbmuxd-2.1.1,
+  smartmontools-7.5, dtc-1.8.1, hwdata-0.414, hwloc-2.16.0); smartmontools files payload cmp
+  tree files rc 0; lease-pushed all five; PR heads updated and mergeable clean (`true`).
+- **dmidecode #1091 finished after the cancelled subagent:** new subagent completed conversion
+  and PR macaroni-os/kit-fixups#752 opened @ `5eb866fa` (one commit, 3 files: autogen base.yml
+  +52, merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted; PR body
+  starts `Closes: macaroni-os/mark-issues#1091` and carries NO attribution trailer lines; commit
+  message carries trailers). Evidence captured: baseline `dmidecode-3.2` build rc 0 (`dmidecode
+  --version` → 3.2; `dmidecode -q -t bios` rc 1 permission denied in sandbox disclosed);
+  autogen-thin selected `3.7` (artifact 759 B/33 lines, bash -n rc 0, no template residue; SRC_URI
+  pinned savannah asset URL `dmidecode-3.7.tar.xz`; Manifest SHA512 matches downloaded asset
+  74700 B; root `dmidecode-3.7` matches `${P}`); tracking probes (§3.69): positive local page
+  bumped to `dmidecode-9.9.9.tar.xz` served via python http.server selected 9.9.9 with extended
+  matcher (exact two-segment matcher selected 3.6 and asset URL 404'd — disclosed), negative
+  matcher `dmidecode-[0-9]+\.[0-9]+-rc\.tar\.xz$` → No versions found zero artifacts, pinned
+  builtin-noop 3.7 render cmp-identical to tracked render rc 0 (ebuild + Manifest); generated
+  `dmidecode-3.7` build rc 0, installed `/usr/sbin/dmidecode`, `/usr/sbin/biosdecode`,
+  `/usr/sbin/ownership`, `/usr/sbin/vpddecode`, docs; `dmidecode --version` → 3.7; `cmp` installed
+  ebuild vs generated rc 0; Makefile sed verified against upstream 3.7 (`prefix=/usr`,
+  `docdir=.../dmidecode-3.7`; `/^PROGRAMS !=/d` no-op on 3.7 disclosed); semantic diff disclosed
+  (version 3.2→3.7, dirlisting HTML page vs fixed URL, pinned asset URL, EPREFIX dropped,
+  `${PF}` via `{{ .Values.pf }}`, EAPI 6→7, KEYWORDS legacy→`*`, empty DEPEND dropped, solaris
+  pkg_postinst branch dropped, no files payload/test USE/RESTRICT); asset name corrected to
+  `{{ .Values.p }}.tar.xz` (renders dmidecode-3.7.tar.xz; §3.26); Savannah URL 301 redirect to
+  download.savannah.nongnu.org followed successfully; sandbox kit copy restored porcelain clean.
+  No review comments/reviews on #743–#747/#752 at capture time; all six OPEN, mergeable clean.
+- **Issue #1153** (core-server-kit podman tools) is handled by another agent — forgotten per
+  operator.
+- **Shared-file rebase queue (§3.52):** #743–#747 and #752 all edit
+  `core-hw-kit/autogen.kit.d/base.yml`, `merge.kit.d/base.yml`, `merge.kit.d/base_autogen.yml`;
+  monitor merges and rebase remaining branches immediately after each merge (keep all clusters/
+  atoms including hwdata + hwloc + own package, strip conflict markers, verify parse and
+  autogen-thin regeneration of ALL clusters in file). Next task if continuing: `app-admin/sysstat`
+  #1070 or another tracked child.
+- **Lesson for PLAYBOOK.md feed-back (recorded here pending PLAYBOOK.md update):** mark-devkit
+  strips the leading `v` from release titles/tags BEFORE transforms (`builtin_github.go` `r =
+  ^v[0-9].*`), so a transform regex must allow optional `v` (`^v?([0-9.]+): libusb.*$` worked;
+  literal `^v(...)` left release nil and produced zero artifacts). Also `{{ .Values.p }}` already
+  includes PN (`libusb-1.0.30`), so asset name must be `{{ .Values.p }}.tar.<ext>` without a PN
+  prefix (`libusb-{{ .Values.p }}` rendered `libusb-libusb-1.0.30.tar.bz2`). PR #39 merged into
+  phoenix 2026-12-28 17:31Z (bringing §3.70 + JAVA-KIT-KICKOFF); PR #40 (qemu §3.71) still open.
+  Playbook PR #41 was rebased onto phoenix `6e2ad80`, README conflict resolved keeping both
+  JAVA-KIT and HW-KIT entries (commit `768719c`; mergeable clean).
+- **2026-12-29 early:** PR #752 (`dmidecode`) merged 2026-12-28 23:01:43Z (`4b7db03`), issue #1091
+  auto-closed. All five open PRs #743–#747 were dirty/conflicting after that merge; rebased onto
+  upstream `4b7db03` in `mark-contrib-1067` with deterministic keep-both reconstruction (dmidecode
+  + own cluster in base.yml; dmidecode/hwdata/hwloc + own atom in base_autogen.yml; own legacy
+  atom removed from merge base.yml), conflict markers 0, lease-pushed to fork:
+  - #743 libusb @ `7742b84`; #744 glue @ `8cce8f5`; #745 libusbmuxd @ `f332498`;
+    #746 smartmontools @ `0512b2a`; #747 dtc @ `e4502a9`.
+  Re-verified by autogen-thin regenerating EVERY top-level cluster in each rebased spec (11
+  packages per branch): selected versions libusb 1.0.30, glue 1.4.0 (upstream drifted from
+  1.3.3 since 2026-12-28; disclosed), libusbmuxd 2.1.1, smartmontools 7.5, dtc 1.8.1, hwdata
+  0.414, hwloc 2.16.0, dmidecode 3.7, ddcutil 3.0.2, fwupd 2.1.10, fwupd-efi 1.9, upower 1.91.6,
+  power-profiles-daemon 0.30, ipxe 1.21.1, iucode_tool 2.3.1; all generated ebuilds bash -n rc 0
+  and no `{{` residue. Neighbor clusters cmp installed ebuilds rc 0 (dmidecode 3.7, hwdata 0.414,
+  hwloc 2.16.0); own clusters cmp pre-rebase generation at the same tip rc 0 (libusb 1.0.30,
+  glue 1.4.0, libusbmuxd 2.1.1, smartmontools 7.5 + files payload, dtc 1.8.1); installed cmp rc 0
+  for libusb/smartmontools/dtc, glue drift disclosed. PR heads verified via API equal local heads;
+  one commit each; files lists unchanged; PR bodies still start `Closes:` with no attribution
+  trailer lines. Mergeable UNKNOWN at capture (GitHub recomputation); re-check before next push.
+  Re-check 2026-12-29: all five #743–#747 now report MERGEABLE/CLEAN.
+- **2026-12-29 early:** claim comment posted on unclaimed child #1076 (`app-pda/libplist`); one
+  foreground subagent converting/verifying it in `mark-contrib-1067` (baseline tree libplist-2.4.0,
+  autogen-thin official release asset, build/smoke/cmp, one-commit PR with `Closes:`).
+- **2026-12-29 later:** #1076 conversion verified and PR macaroni-os/kit-fixups#754 opened @
+  `af3b6d5` (one commit, 3 files: autogen base.yml +102, merge base.yml -1, merge
+  base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:libplist-autogen-1076-maya-xs`). Evidence captured:
+  baseline tree `libplist-2.4.0` with default USE `python` fails cython compile
+  (`plist.pyx:854:53: undeclared name not builtin: long`); baseline `USE=-python` build rc 0;
+  autogen-thin selected `2.9.1` (artifact 88 lines, bash -n rc 0, no template residue; official
+  release asset `libplist-2.9.1.tar.bz2` 548348 B SHA512 matches Manifest; root `libplist-2.9.1/`
+  265 entries with generated configure/install-sh/ltmain.sh; tag archive and API tarball root
+  `libimobiledevice-libplist-03f3466/` 346 entries without generated configure); generated
+  `libplist-2.9.1` build rc 0 with USE python, installed `/usr/bin/plistutil`, headers,
+  `libplist-2.0.so.12.1.1` SONAME `libplist-2.0.so.12`, `libplist++-2.0.so.12.1.1`, pc files,
+  python extension; `plistutil --version` → 2.9.1 rc 0; C compile/link/run smoke `hello` rc 0;
+  `python3 -c "import plist"` rc 0; `pkg-config --modversion libplist-2.0` → 2.9.1; `cmp`
+  generated output vs deployed and deployed vs installed portage rc 0; warnings disclosed
+  (`ac-wrapper WANT_AUTOCONF '2.71'` invalid, libtool relinking warnings, preserved old
+  `libplist-2.0.so.4` used by glue-1.3.3/libusbmuxd-2.1.1); slot `0/2.0-3` preserved verbatim vs
+  SONAME 12 disclosed; `src_test` dropped, cython BDEPEND bound dropped, DOCS key used; sandbox
+  kit copy restored porcelain clean, scratch removed. No review comments/reviews on #754 at
+  capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback,
+  then pick next unclaimed tracked package (`app-admin/sysstat` #1070 or another tracked child).
+- **2026-12-29 later:** #1070 conversion verified and PR macaroni-os/kit-fixups#755 opened @
+  `0615833` (one commit, 4 files: autogen base.yml +83, flat `autogen.kit.d/sysstat/sysstat.init.d`
+  +18, merge base.yml -1, merge base_autogen.yml +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:sysstat-autogen-1070-maya-xs`). Evidence captured:
+  baseline tree `sysstat-12.7.7` build rc 0 (USE nls enabled; deps virtual/libintl/gettext);
+  installed binaries `/usr/bin/sar`/`iostat`/`mpstat`/`pidstat`/`sadf`/`tapestat`/`cifsiostat`,
+  `/usr/lib/sa/{sadc,sa1,sa2}`, `/etc/sysstat`, `/etc/sysstat.ioconf`, `/etc/init.d/sysstat`,
+  7 systemd units, docs/man; `sar -V`/`iostat -V`/`mpstat -V` → 12.7.7 rc 0; autogen-thin selected
+  `12.8.1` (artifact 75 lines, bash -n rc 0, no template residue; tags-only upstream with semver
+  match; API tarball root `sysstat-sysstat-e3fc963` 5373 tar entries/4250 file entries; tag archive
+  root `sysstat-12.8.1` 5373/4250; content equivalence gen==tag and api==tag True; generated
+  download SHA512 matches Manifest and API tarball; annotated tag nuance commit `a0929c0` vs tag
+  object `e3fc963` absorbed by wildcard); generated `sysstat-12.8.1` build rc 0, installed same
+  binaries/config/initd/7 units/docs/man; `sar -V`/`iostat -V`/`mpstat -V` → 12.8.1 rc 0;
+  `rc-service sysstat start` rc 0/status started rc 0, stop rc 0/status stopped rc 3; `cmp`
+  generated output vs deployed and deployed vs installed portage rc 0; payload cmp tree rc 0;
+  warnings disclosed (`strncpy` truncation warning in `ioconf.c:321`, QA Notice pre-stripped
+  binaries); configure option rename `--enable-install-cron` → `--enable-automated-sar-reporting`
+  disclosed; no systemd USE added (tree installs both initd and systemd units unconditionally);
+  sandbox kit copy restored porcelain clean, scratch removed. No review comments/reviews on #755 at
+  capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback,
+  then pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1080 conversion verified and PR macaroni-os/kit-fixups#756 opened @
+  `cb216f1` (one commit, 3 files: autogen base.yml +37, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:libmodbus-autogen-1080-maya-xs`). Evidence captured:
+  baseline tree `libmodbus-3.1.4` build rc 0 (USE test/doc/static-libs off; docs MIGRATION/TODO/
+  AUTHORS/README.md/NEWS via tree patch); SONAME `libmodbus.so.5`; `pkg-config --modversion
+  libmodbus` → 3.1.4; C smoke `modbus_new_tcp` ctx non-null + `modbus_get_header_length` → 7 rc 0;
+  autogen-thin selected `3.2.0` (artifact 25 lines, bash -n rc 0, no template residue; official
+  release asset `libmodbus-3.2.0.tar.gz` 491480 B SHA512 matches Manifest and generated download;
+  root `libmodbus-3.2.0/` 63 tar entries with generated configure/Makefile.in/AUTHORS/NEWS.md/
+  README.md/tests; tag archive root `libmodbus-3.2.0/` 141 tar entries lacks configure); generated
+  `libmodbus-3.2.0` build rc 0, installed docs AUTHORS/NEWS.md/README.md, pc, `libmodbus.so.5.1.0`
+  SONAME `libmodbus.so.5`, headers; `pkg-config --modversion libmodbus` → 3.2.0; same C smoke
+  header=7 rc 0; `cmp` generated output vs deployed and deployed vs installed portage rc 0;
+  warnings disclosed (`libtool --finish /usr/lib64` warning; configure no unrecognized options,
+  `--disable-tests`/`--disable-static` accepted); semantic diff disclosed (patch dropped because
+  upstream 3.2.0 absorbed docs; test USE dropped per §3.9; doc USE dropped because upstream 3.2.0
+  removed doc build option/doc dir; DEPEND asciidoc/xmlto dropped; docs MIGRATION/TODO removed and
+  NEWS.md added); sandbox kit copy restored porcelain clean, scratch removed. No review comments/
+  reviews on #756 at capture time; PR mergeable clean, one commit, files list verified. Next task:
+  re-sweep feedback, then pick next unclaimed tracked package (`sys-power/nut` #1116 or another
+  tracked child).
+- **2026-12-29 later:** #1089 conversion verified and PR macaroni-os/kit-fixups#757 opened @
+  `2d9f296` (one commit, 3 files: autogen base.yml +49, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:wireless-regdb-autogen-1089-maya-xs`). Evidence
+  captured: baseline tree `wireless-regdb-20190603` build rc 0 installed `::net-kit` (duplicate
+  legacy ebuild also in net-kit; disclosed); installed `/usr/lib/crda/regulatory.bin`,
+  `/etc/wireless-regdb/pubkeys/sforshee.key.pub.pem`, `/lib/firmware/regulatory.db` + `.p7s`,
+  docs README/db.txt, man regulatory.bin.5; smoke files exist, `bzcat db.txt.bz2 | grep -c
+  "^country"` → 174 rc 0; autogen-thin selected `2026.09.03` (artifact 32 lines, bash -n rc 0,
+  no template residue; kernel.org HTML autoindex listing latest `wireless-regdb-2026.09.03.tar.xz`
+  32056 B SHA512 matches Manifest and generated download; root `wireless-regdb-2026.09.03/`
+  30 entries with regulatory.bin/db/p7s, wens.key.pub.pem, README/db.txt, man pages; upstream
+  renamed sforshee key → wens); generated `wireless-regdb-2026.09.03` build rc 0 installed
+  `::core-hw-kit`, installed files with wens key, old sforshee key/docs removed; smoke db count
+  182 rc 0; `cmp` generated output vs deployed and deployed vs installed portage rc 0; no warnings/
+  QA notice; semantic diff disclosed (version format 20190603 → 2026.09.03 dots, MY_P/S dropped;
+  builtin-dirlisting HTML page + pinned asset URL; key rename; upstream regulatory.db.5 man page
+  not installed per tree semantics; docs key + einstalldocs; EAPI 6→7; KEYWORDS legacy→`*`);
+  sandbox kit copy restored porcelain clean, scratch removed. No review comments/reviews on #757
+  at capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep
+  feedback, then pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked
+  child).
+- **2026-12-29 later:** #1100 conversion verified and PR macaroni-os/kit-fixups#758 opened @
+  `936470d` (one commit, 4 files: autogen base.yml +51, flat
+  `autogen.kit.d/cpuid/cpuid-20260503-Makefile.patch` +21, merge base.yml -1, merge
+  base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:cpuid-autogen-1100-maya-xs`). Evidence captured:
+  baseline tree `cpuid-20180419` build rc 0 (two tree patches applied; installed `/usr/bin/cpuid`,
+  `/usr/bin/cpuinfo2cpuid`, compressed man pages, docs ChangeLog); smoke `cpuid --version` →
+  20180419 rc 0, `cpuid -1` rc 0 CPU info; autogen-thin selected `20260503` (artifact 32 lines,
+  bash -n rc 0, no template residue; etallen.com HTML listing latest `cpuid-20260503.src.tar.gz`
+  headers content-type application/x-tar + content-encoding gzip + content-length 170598; curl
+  compressed file SHA512 `1211fe0f…`; mark-devkit decompressed Content-Encoding gzip → generated
+  download uncompressed POSIX tar `cpuid-20260503.src.tar` 890880 B SHA512 `ada53eef…`; generated
+  Manifest digest uncompressed tar; spec asset name `.src.tar` so portage unpack uses plain tar;
+  generated ebuild SRC_URI `…src.tar.gz -> cpuid-20260503.src.tar`; generated payload patch cmp
+  kit-fixups rc 0); generated `cpuid-20260503` build rc 0 after deploying ebuild+Manifest+files
+  patch and staging uncompressed tar into distfiles; patch applied `[ ok ]`; installed same
+  binaries/man/docs; smoke `cpuid --version` → 20260503 rc 0, `cpuid -1` rc 0; `cmp` generated
+  output vs deployed and deployed vs installed portage rc 0; payload cmp tree rc 0; QA Notice
+  compressed man pages disclosed; semantic diff disclosed (version 20180419 → 20260503;
+  builtin-dirlisting HTML page + pinned asset URL; Content-Encoding gzip trap + `.src.tar`
+  workaround; Makefile patch adapted to 20260503, sysmacros patch dropped because upstream
+  includes `<sys/sysmacros.h>`; docs key ChangeLog + einstalldocs; EAPI 6→7; KEYWORDS amd64 x86 →
+  `*`); sandbox kit copy restored porcelain clean, scratch removed. No review comments/reviews on
+  #758 at capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep
+  feedback, then pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked
+  child).
+- **Lesson for PLAYBOOK.md feed-back (recorded here pending PLAYBOOK.md update):**
+  etallen.com serves `.src.tar.gz` with `Content-Encoding: gzip`; mark-devkit's Go downloader
+  decompresses it, so generated Manifest digest is the uncompressed tar while portage fetch saves
+  the compressed file → digest mismatch/unpack gzip failure. Spec-side workaround: asset name
+  `.src.tar` (not `.tar.gz`) so portage unpack uses plain tar on the uncompressed generated
+  download; generated ebuild SRC_URI still points at upstream `.src.tar.gz`. Also the earlier
+  libusb lesson: mark-devkit strips leading `v` before transforms; asset name must be
+  `{{ .Values.p }}.tar.<ext>` without PN prefix.
+- **2026-12-29 later:** #1107 conversion verified and PR macaroni-os/kit-fixups#760 opened @
+  `b9ea9c3` (one commit, 3 files: autogen base.yml +85, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:os-prober-autogen-1107-maya-xs`). Evidence captured:
+  baseline tree `os-prober-1.76-r1` build rc 0 after sandbox package.use workaround
+  `sys-boot/grub mount` (RDEPEND grub:2[mount]; 7 packages installed incl. grub-2.14); installed
+  `/usr/bin/os-prober`, `/usr/bin/linux-boot-prober`, `/usr/lib/os-prober/newns`,
+  `/usr/share/os-prober/common.sh`, os-probes/linux-boot-probes scripts, docs README/TODO/
+  changelog/README.gentoo; smoke `os-prober` rc 0, `linux-boot-prober` usage rc 0; autogen-thin
+  selected `1.85` (artifact 68 lines, bash -n rc 0, no template residue; debian pool HTML listing
+  latest `os-prober_1.85.tar.xz` 27712 B SHA512 matches Manifest and generated download; root
+  `os-prober-1.85/` 71 entries; upstream 1.85 includes Exherbo detection in 90linux-distro lines
+  143-145, legacy exherbo patch dry-run reversed/previously applied → dropped); generated
+  `os-prober-1.85` build rc 0, installed same files/docs without README.gentoo; smoke os-prober rc
+  0, linux-boot-prober usage rc 0; `cmp` generated output vs deployed and deployed vs installed
+  portage rc 0; warning disclosed (`doexe: warning, skipping directory os-probes/mounted/x86/efi`);
+  semantic diff disclosed (version 1.76-r1 → 1.85 revision dropped; builtin-dirlisting HTML page +
+  pinned asset URL; exherbo patch dropped; readme.gentoo-r1 dropped per §3.65 with plain einfo in
+  pkg_postinst; docs key README/TODO/debian/changelog + einstalldocs; QA_MULTILIB_PATHS via
+  extra_envs; EAPI 6→7; KEYWORDS amd64 x86 → `*`); sandbox kit copy restored porcelain clean,
+  package.use workaround removed, scratch removed. No review comments/reviews on #760 at capture
+  time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then
+  pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1083 conversion verified and PR macaroni-os/kit-fixups#761 opened @
+  `914d38c` (one commit, 3 files: autogen base.yml +49, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:b43-fwcutter-autogen-1083-maya-xs`). Evidence captured:
+  baseline tree `b43-fwcutter-019` build rc 0; installed `/usr/bin/b43-fwcutter`,
+  `/usr/share/man/man1/b43-fwcutter.1.bz2`, docs README; smoke `b43-fwcutter --version` → 019
+  rc 0, `b43-fwcutter -h` rc 0 usage; autogen-thin selected `021` (artifact 33 lines, bash -n rc
+  0, no template residue; bues.ch HTML autoindex listing latest `b43-fwcutter-021.tar.xz`
+  21608 B SHA512 matches Manifest and generated download; root `b43-fwcutter-021/` 11 entries;
+  older `.tar.bz2`/`.tar.xz.asc` siblings filtered by anchored `.tar.xz` matcher); generated
+  `b43-fwcutter-021` build rc 0 (compile `make -j28 V=1 CC=x86_64-pc-linux-gnu-gcc`), installed
+  same binary/man/docs; smoke `b43-fwcutter --version` → 021 rc 0, `-h` rc 0; `cmp` generated
+  output vs deployed and deployed vs installed portage rc 0; no warnings/QA notice/unrecognized
+  options; semantic diff disclosed (version 019 → 021; archive `.tar.bz2` → `.tar.xz`; builtin-
+  dirlisting HTML page + pinned asset URL; description line break collapsed; docs key README +
+  einstalldocs; EAPI 5→7; KEYWORDS amd64 ppc ppc64 x86 → `*`); sandbox kit copy restored porcelain
+  clean, scratch removed. No review comments/reviews on #761 at capture time; PR mergeable clean,
+  one commit, files list verified. Next task: re-sweep feedback, then pick next unclaimed tracked
+  package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1081 conversion verified and PR macaroni-os/kit-fixups#762 opened @
+  `364b63e` (one commit, 3 files: autogen base.yml +66, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:libusb-compat-autogen-1081-maya-xs`). Evidence captured:
+  baseline tree `libusb-compat-0.1.8` build rc 0 (USE abi_x86_64 split-usr; installed
+  `/lib64/libusb-0.1.so.4.4.4`, `/lib64/libusb-0.1.so.4`, `/usr/lib64/libusb.so`, `/usr/lib64/libusb.a`,
+  `/usr/include/usb.h`, pc `libusb.pc`, `/usr/bin/libusb-config`, `/usr/bin/x86_64-pc-linux-gnu-libusb-config`,
+  docs README/NEWS/ChangeLog/AUTHORS); smoke `libusb-config --version` → 0.1.12 rc 0 (pretend
+  LIBUSB01_VERSION, not package version), `pkg-config --modversion libusb` → 0.1.12 rc 0,
+  `libusb-config --libs` → `-L/usr/lib64 -lusb` rc 0, SONAME `libusb-0.1.so.4`; autogen-thin first
+  run selected 0.1.9 but asset matcher `libusb-compat-0\.1-[0-9]+...` failed (`no asset found for
+  matcher ...`, rc 0, no artifact) because release asset is `libusb-compat-0.1.9.tar.gz`; corrected
+  matcher `libusb-compat-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz$`, rerun selected 0.1.9 (artifact 48 lines,
+  bash -n rc 0, no template residue; official release asset `libusb-compat-0.1.9.tar.gz` 403473 B
+  SHA512 matches Manifest and generated download; root `libusb-compat-0.1.9/` 45 entries with
+  generated configure/Makefile.in/AUTHORS/NEWS/ChangeLog/README/examples; tag archive root
+  `libusb-compat-0.1-0.1.9/` 35 entries and API tarball root `libusb-libusb-compat-0.1-4831748/`
+  35 entries both lack configure); generated `libusb-compat-0.1.9` build rc 0 (multilib collapsed to
+  plain build per §3.9; MULTILIB_USEDEP and CHOST tool dropped; gen_usr_ldscript preserved), installed
+  same files minus `/usr/bin/x86_64-pc-linux-gnu-libusb-config`; smoke same 0.1.12/pc/libs/SONAME;
+  `cmp` generated output vs deployed and deployed vs installed portage rc 0; warnings disclosed
+  (`ac-wrapper WANT_AUTOCONF '2.71'` invalid, libtool finish warning); semantic diff disclosed
+  (version 0.1.8 → 0.1.9; official release asset vs GitHub tarball commit; post_src_unpack dropped;
+  multilib collapse; RDEPEND bound/MULTILIB_USEDEP dropped; docs key README/NEWS/ChangeLog/AUTHORS
+  + einstalldocs; 0.1.12 pretend version); sandbox kit copy restored porcelain clean, scratch
+  removed. No review comments/reviews on #762 at capture time; PR mergeable clean, one commit,
+  files list verified. Next task: re-sweep feedback, then pick next unclaimed tracked package
+  (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1111 conversion verified and PR macaroni-os/kit-fixups#764 opened @
+  `fa08e0e` (one commit, 3 files: autogen base.yml +88, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:libsmbios-autogen-1111-maya-xs`). Evidence captured:
+  baseline tree `libsmbios-2.4.2` build rc 0 (USE nls python; installed headers `/usr/include/smbios_c/...`,
+  python-exec scripts, python modules `libsmbios_c`, `/usr/sbin/smbios-*`, `libsmbios_c.so.2.2.1`
+  SONAME `libsmbios_c.so.2`, pc `libsmbios_c.pc`, docs README.md, man pages); smoke
+  `smbios-sys-info --version` → 2.4.2 rc 0, `--help` rc 0, `python3 -c "import libsmbios_c"` rc 0,
+  SONAME `libsmbios_c.so.2`; autogen-thin selected `2.4.3` (artifact 79 lines, bash -n rc 0, no
+  template residue; tags-only upstream with semver match; API tarball tag v2.4.3 root
+  `dell-libsmbios-5b72244/` 514 entries SHA512 matches Manifest and generated download; tag archive
+  root `libsmbios-2.4.3/` 514 entries configure=0; content equivalence diff -r -q rc 0; tag archive
+  lacks configure → eautoreconf; legacy cppunit-tests patch dry-run applies to 2.4.3 smi_linux.c
+  hunk offset 12 but patch is test-only → dropped with test USE/src_test per §3.9); generated
+  `libsmbios-2.4.3` build rc 0 (configure `--enable-nls`/`--disable-static` accepted; installed
+  same headers/scripts/modules/lib/pc/docs/man; python_doscript explicit list replaces bash brace
+  expansion to avoid template parsing); smoke `smbios-sys-info --version` → 2.4.3 rc 0, `--help` rc
+  0, python import rc 0, SONAME `libsmbios_c.so.2`; `cmp` generated output vs deployed and deployed
+  vs installed portage rc 0; warnings disclosed (`config.status` po/Makefile.in.in datarootdir
+  warning, gettext msgfmt Language header warnings, libtool finish warning, libtool `out/libsmbios_c.la`
+  not installed warning, QA Notice insecure RUNPATHs RPATH `/var/tmp/.../out/.libs` for
+  `/usr/sbin/smbios-sys-info-lite` with portage auto-fixing rpaths); semantic diff disclosed
+  (version 2.4.2 → 2.4.3; API tarball recovery vs GitHub archive tag; post_src_unpack mv
+  `dell-libsmbios-*`; PYTHON_COMPAT python3_{5,6,7} → python3+; test USE/src_test and cppunit-tests
+  patch dropped; docs key README.md + einstalldocs; explicit python_doscript list); sandbox kit
+  copy restored porcelain clean, scratch removed. No review comments/reviews on #764 at capture
+  time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then pick
+  next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1109 conversion verified and PR macaroni-os/kit-fixups#767 opened @
+  `1850497` (one commit, 3 files: autogen base.yml +71, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:libieee1284-autogen-1109-maya-xs`). Evidence captured:
+  baseline tree `libieee1284-0.2.11-r6` build rc 0 with sandbox workaround `USE=-python` (default
+  USE python failed REQUIRED_USE python2_7 unmet; PYTHON_SINGLE_TARGET=-python2_7 / PYTHON_TARGETS=-python2_7);
+  installed `/usr/bin/libieee1284_test`, `/usr/include/ieee1284.h`, `/usr/lib64/libieee1284.so.3.2.2`
+  SONAME `libieee1284.so.3`, docs interface.txt/xml/TODO/NEWS/ChangeLog/README*/AUTHORS, man pages;
+  smoke `libieee1284_test` rc 0 Found 3 ports inaccessible; autogen-thin initial matcher
+  `^[0-9]+\.[0-9]+\.[0-9]+$` failed `No versions found` (builtin-dirlisting matches href value,
+  not basename; SourceForge folder href `/projects/libieee1284/files/libieee1284/0.2.11/`); corrected
+  matcher `libieee1284/[0-9]+\.[0-9]+\.[0-9]+/$`, rerun selected 0.2.11 (artifact 54 lines, bash -n
+  rc 0, no template residue; SourceForge download URL 302 redirect; asset 278804 B SHA512 matches
+  Manifest and generated download; root `libieee1284-0.2.11/` 110 entries); DEPEND initial
+  `app-text/docbook-sgml-dtd-4.1` invalid atom masked ebuild; corrected to
+  `>=app-text/docbook-sgml-dtd-4.1`; python USE dropped (tree PYTHON_COMPAT python2_7, REQUIRED_USE
+  python2_7 unmet in profile; upstream bindings Python2 API PyString/PyInt/Py_InitModule incompatible
+  with tree python3.9); initial generated build without `--without-python` failed compile
+  `src/ieee1284module.c:20:10: fatal error: Python.h: No such file or directory` (configure default
+  python bindings `-I/usr/include/python`); corrected spec adds `--without-python`; generated
+  `libieee1284-0.2.11` build rc 0 (configure `--enable-shared --without-python --disable-static`
+  accepted; `checking whether to build python bindings... (cached) no`), installed same files/docs;
+  smoke `libieee1284_test` rc 0 Found 3 ports inaccessible; SONAME `libieee1284.so.3`; `cmp` generated
+  output vs deployed and deployed vs installed portage rc 0; warnings disclosed (libtool finish
+  warning, libieee1284.la not installed warning); semantic diff disclosed (version 0.2.11-r6 →
+  0.2.11 revision dropped; builtin-dirlisting SourceForge HTML folder links + pinned download URL;
+  matcher/DEPEND bound corrections; python USE/python-single-r1/multilib-minimal dropped; plain
+  build per §3.9; docs key includes doc/interface.txt/xml; EAPI 6→7; KEYWORDS amd64 ppc x86
+  ~x86-fbsd → `*`); sandbox kit copy restored porcelain clean, scratch removed. No review comments/
+  reviews on #767 at capture time; PR mergeable clean, one commit, files list verified. Next task:
+  re-sweep feedback, then pick next unclaimed tracked package (`sys-power/nut` #1116 or another
+  tracked child).
+- **2026-12-29 later:** #1093 conversion verified and PR macaroni-os/kit-fixups#774 opened @
+  `c66fec5` (one commit, 3 files: autogen base.yml +54, merge base.yml -1, merge base_autogen.yml
+  +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:fxload-autogen-1093-maya-xs`). Correction disclosed:
+  initial claim comment and PR #769 were mapped to wrong child #1069 (hddtemp); claim comment
+  8190219960 on #1069 deleted, fork branch renamed `fxload-autogen-1069-maya-xs` →
+  `fxload-autogen-1093-maya-xs`, old PR #769 closed by branch rename, new PR #774 opened with
+  `Closes: macaroni-os/mark-issues#1093`; claim comment 8191793919 posted on #1093. Evidence captured:
+  baseline tree `fxload-20081013-r1` build rc 0; installed `/sbin/fxload`, `/usr/share/usb/a3load.hex`,
+  `/usr/share/man/man8/fxload.8.bz2`, `/usr/share/doc/fxload-20081013-r1/README.txt.bz2`; smoke
+  `fxload -V` rc 0 printing `Dec 29 2026 (development)`, no-args `fxload` rc 255 usage; autogen-thin
+  selected 20081013 (SourceForge linux-hotplug files page HTML folder href
+  `/projects/linux-hotplug/files/fxload/2008_10_13/`; matcher `fxload/[0-9]+_[0-9]+_[0-9]+/$`;
+  transform regex `^([0-9]+)_([0-9]+)_([0-9]+)$` → `${1}${2}${3}`; artifact 33 lines, bash -n rc 0,
+  no template residue; asset name/URL use `original_version` and pinned download URL 302 redirect;
+  asset 23926 B SHA512 `f8a654...` matches Manifest and generated download; root
+  `fxload-2008_10_13/` 9 entries); generated `fxload-20081013` build rc 0 (compile/install same
+  commands; installed `/sbin/fxload`, a3load.hex, man page, docs `/usr/share/doc/fxload-20081013/README.txt.bz2`);
+  smoke `fxload -V` rc 0; `cmp` generated output vs deployed and deployed vs installed portage rc 0;
+  no compiler warnings/QA notices/unrecognized options captured; semantic diff disclosed (version
+  20081013-r1 → 20081013 revision dropped; SourceForge folder listing + pinned download URL;
+  transform date-style folder to numeric PV; S via original_version; eutils dropped; docs
+  dodoc→DOCS/einstalldocs; EAPI 5→7; KEYWORDS `*` preserved); sandbox kit copy restored porcelain
+  clean, scratch removed. No review comments/reviews on #774 at capture time; PR mergeable clean,
+  one commit, files list verified. Next task: re-sweep feedback, then pick next unclaimed tracked
+  package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1117 conversion verified and PR macaroni-os/kit-fixups#770 opened @
+  `b16a8ce` (one commit, 3 files: autogen base.yml +38, merge base.yml -1, merge base_autogen.yml
+  +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:pm-quirks-autogen-1117-maya-xs`). Evidence captured:
+  baseline tree `pm-quirks-20100619-r1` build rc 0; installed 12 files under
+  `/usr/lib64/pm-utils/video-quirks/20-video-quirk-pm-*.quirkdb` (acer/apple/asus/dell/fujitsu/hp/ibm/lenovo/misc/samsung/sony/toshiba); smoke directory count 12 + sample quirkdb content; autogen-thin selected 20100619 (pm-utils releases HTML table hrefs; matcher `pm-quirks-[0-9]+\.tar\.gz$`; transform regex `^pm-quirks-([0-9]+)\.tar\.gz$` → `${1}`; artifact 19 lines, bash -n rc 0, no template residue; no assets, dirlisting link yields exact upstream URL; asset 10033 B SHA512 `e20244fb...` matches Manifest and generated download; tar root `video-quirks/` 13 entries); generated `pm-quirks-20100619` build rc 0 (S `${WORKDIR}` preserved via s var; doins -r video-quirks; installed same 12 files); smoke count 12 + sample content; `cmp` generated output vs deployed and deployed vs installed portage rc 0; no compiler warnings/QA notices/unrecognized options captured; semantic diff disclosed (version 20100619-r1 → 20100619 revision dropped; HTML table hrefs + regex transform; no assets; S preserved; EAPI 6→7; KEYWORDS alpha amd64 arm ~arm64 ia64 ~mips ppc ppc64 s390 sparc x86 → `*`); sandbox kit copy restored porcelain clean, scratch removed. No review comments/reviews on #770 at capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1098 conversion verified and PR macaroni-os/kit-fixups#772 opened @
+  `f1b3f03` (one commit, 3 files: autogen base.yml +83, merge base.yml -1, merge base_autogen.yml
+  +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:iasl-autogen-1098-maya-xs`). Evidence captured:
+  baseline tree `iasl-20240927` build rc 0 (tree GitHub user-attachments URL; asset 1952744 B SHA512
+  `655db9...` matches Manifest; installed 8 binaries `/usr/bin/iasl`, acpixtract, acpisrc, acpihelp,
+  acpiexec, acpiexamples, acpidump, acpibin; docs changes.txt/compiler-new_table.txt/compiler-readme/
+  lint-readme/unix-readme; smoke `iasl -v` rc 0 version 20240927, `acpidump -v` rc 0 version 20240927;
+  bison POSIX Yacc `%expect` warning and QA Notice pre-stripped files disclosed); autogen-thin initial
+  run failed `No versions found` because default tags lookup misses newer tags (tags page 2 has
+  20261217/20260930/20260408); corrected spec adds `ignore_tags: true`, rerun selected 20261217
+  (release prose `ACPICA Release version 20261217`; github.match prose regex + transform to numeric
+  PV; asset matcher `acpica-unix-[0-9]+\.tar\.gz$`; official release asset 1541687 B SHA512
+  `46eecacb...` matches Manifest and generated download; root `acpica-unix-20261217/` 512 entries;
+  artifact 54 lines, bash -n rc 0, no template residue); generated build initial attempt failed
+  install phase `dodoc failed` FileNotFoundError `changelogs.md` because `default` src_install runs
+  einstalldocs in generate/unix before cd S; corrected spec drops default (tree default duplicated
+  emake install) and adds `cd "${S}"` before einstalldocs; rerun autogen-thin artifact `/root/gen-iasl-4`;
+  generated `iasl-20261217` build rc 0 (compile/install same commands; installed same 8 binaries; docs
+  changelogs.md/compiler-readme/lint-readme/unix-readme; upstream 20261217 lacks changes.txt/new_table.txt);
+  smoke `iasl -v` rc 0 version 20261217, `acpidump -v` rc 0 version 20261217; bison `%expect` warning
+  and QA pre-stripped files disclosed; `cmp` generated output vs deployed and deployed vs installed
+  portage rc 0; semantic diff disclosed (version 20240927 → 20261217 bump; official release asset vs
+  user-attachments URL; ignore_tags + prose match/transform; docs changelogs.md + einstalldocs +
+  newdoc readmes; default dropped; EAPI 7 preserved; KEYWORDS `*` preserved; inherit edos2unix
+  toolchain-funcs and BDEPEND bison/flex preserved); deployed tree Manifest after ebuild manifest
+  includes both old 20240927 and generated 20261217 entries; sandbox kit copy restored porcelain clean,
+  scratch removed. No review comments/reviews on #772 at capture time; PR mergeable clean, one commit,
+  files list verified. Next task: re-sweep feedback, then pick next unclaimed tracked package
+  (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1118 conversion verified and PR macaroni-os/kit-fixups#776 opened @
+  `220bf50` (one commit, 19 files: autogen base.yml +123, merge base.yml -1, merge base_autogen.yml
+  +1, flat `autogen.kit.d/pm-utils/` 16-file payload; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:pm-utils-autogen-1118-maya-xs`). Evidence captured:
+  baseline tree `pm-utils-1.4.1-r7` first attempt failed dependency `sys-apps/vbetool` missing;
+  workaround `USE=video_cards_intel` build rc 0 (dbus-1.16.6 dependency installed; dbus build warnings
+  disclosed); installed 8 executables/symlinks, man pages, 9 docs, pc file, pm-utils bin/module/power/
+  sleep files, logrotate, gentoo config; smoke `pm-is-supported --suspend/--hibernate/--suspend-hybrid`
+  rc 0, `pm-action --help` rc 0, `pm-suspend --help` rc 0; autogen-thin selected 1.4.1 (pm-utils releases
+  HTML table hrefs; matcher `pm-utils-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz$`; transform regex
+  `^pm-utils-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz$` → `${1}`; artifact 99 lines, bash -n rc 0, no template
+  residue; no assets, dirlisting link yields exact upstream URL; asset 208687 B SHA512 `5bc947...`
+  matches Manifest and generated download; root `pm-utils-1.4.1/` 86 entries); generated build initial
+  attempt failed prepare phase `patch -p1 failed` on `1.4.1-disable-sata-alpm.patch` (`--- pm/power.d/
+  sata_alpm` plain header requires epatch auto strip vs EAPI 7 eapply -p1); corrected by normalizing 7
+  plain patch headers to `a/pm/...`/`b/pm/...` in files payload; rerun autogen-thin artifact
+  `/root/gen-pm-utils-2`; second generated build succeeded but gentoo config line mangled
+  (`HOOK_BLACKLIST=01grub 90clock` unquoted) causing smoke `90clock: command not found`; corrected spec
+  quote escaping (`echo "HOOK_BLACKLIST=\"${ignore}\""`), rerun artifact `/root/gen-pm-utils-3`; final
+  generated `pm-utils-1.4.1` build rc 0 (`USE=video_cards_intel`; all 12 patches applied; installed same
+  files/docs; gentoo `HOOK_BLACKLIST="01grub 90clock"`; smoke rc 0 no error); warning disclosed
+  (`rm: cannot remove .../usr/share/doc/pm-utils` because generated econf docdir is PF, tree rm line
+  harmless); `cmp` generated output vs deployed and deployed vs installed portage rc 0; semantic diff
+  disclosed (version 1.4.1-r7 → 1.4.1 revision dropped; HTML table hrefs + regex transform; no assets;
+  files payload copied with 7 patch header normalizations; PATCHES/default vs tree epatch; eutils dropped,
+  multilib kept; docs explicit 9 files vs globs; RDEPEND nested video_cards_intel/vbetool preserved;
+  src_install brace expansions explicit; EAPI 5→7; KEYWORDS legacy → `*`); sandbox kit copy restored
+  porcelain clean (Manifest + files payload), scratch removed. No review comments/reviews on #776 at
+  capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then
+  pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1087 conversion verified and PR macaroni-os/kit-fixups#780 opened @
+  `02949d1` (one commit, 18 files: autogen base.yml +129, merge base.yml -1, merge base_autogen.yml
+  +1, flat `autogen.kit.d/irda-utils/` 15-file payload; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:irda-utils-autogen-1087-maya-xs`). Evidence captured:
+  baseline tree `irda-utils-0.9.18-r6` build rc 0 (dependencies satisfied incl. setserial-2.17-r5 from
+  baseline setserial build retained); installed udev rules/scripts, modprobe conf, init/confd, 11
+  binaries, 10 man pages, 14 README/ChangeLog docs, html/RobMiller-irda.html; smoke `irattach -h` rc 0
+  usage, `findchip -h` rc 0 usage; compiler warnings (int-to-pointer-cast, unused-but-set-variable,
+  strncpy truncation, packed-member address, sign-compare/format, deprecated glib symbols,
+  implicit-fallthrough) and QA Notice compressed `.gz` man pages disclosed; autogen-thin selected 0.9.18
+  (SourceForge irda files HTML folder href `/projects/irda/files/irda-utils/0.9.18/`; matcher
+  `irda-utils/[0-9]+\.[0-9]+\.[0-9]+/$`; transform regex `^([0-9]+\.[0-9]+\.[0-9]+)$` → `${1}`; artifact
+  103 lines, bash -n rc 0, no template residue; asset 168390 B SHA512 `493360...` matches Manifest and
+  generated download; root `irda-utils-0.9.18/` 134 entries; 9 patches sequential application verified);
+  generated build initial attempt failed install phase `'dohtml' has been banned for EAPI '7'` and
+  MANDIR `${D}usr/share/man` produced `imageusr/share/man` because EAPI 7 D lacks trailing slash;
+  corrected spec replaces dohtml with `insinto /usr/share/doc/${PF}/html` + `doins` and MANDIR
+  `"${D}/usr/share/man"`; rerun autogen-thin artifact `/root/gen-irda-utils-2`; generated
+  `irda-utils-0.9.18` build rc 0 (all 9 patches applied; installed same files/docs; docs path revision
+  drop 0.9.18-r6 → 0.9.18; smoke rc 0; same compiler warnings and QA compressed files disclosed);
+  `cmp` generated output vs deployed and deployed vs installed portage rc 0; semantic diff disclosed
+  (version 0.9.18-r6 → 0.9.18 revision dropped; SourceForge folder listing + pinned download URL;
+  files payload copied 15 files; patches plain prefixes applied via EAPI 7 eapply -p1 sequential;
+  eutils dropped, epatch/epatch_user → default PATCHES + eapply_user; flag-o-matic/toolchain-funcs/udev
+  kept; docs README key + einstalldocs; custom newdoc preserved; dohtml → insinto/doins; RDEPEND
+  preserved; DEPEND RDEPEND + blocker; virtual/pkgconfig BDEPEND; EAPI 5→7; KEYWORDS legacy → `*`);
+  sandbox kit copy restored porcelain clean (Manifest + files payload), scratch removed. No review
+  comments/reviews on #780 at capture time; PR mergeable clean, one commit, files list verified. Next
+  task: re-sweep feedback, then pick next unclaimed tracked package (`sys-power/nut` #1116 or another
+  tracked child).
+- **2026-12-29 later:** #1122 conversion verified and PR macaroni-os/kit-fixups#782 opened @
+  `ef2eb5f` (one commit, 3 files: autogen base.yml +57, merge base.yml -1, merge base_autogen.yml +1;
+  `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:sgabios-autogen-1122-maya-xs`). Evidence captured:
+  baseline tree `sgabios-0.1_pre10` build rc 0; installed `/usr/share/sgabios/sgabios.bin` 4096 B
+  SHA512 `4d5df...`; smoke `test -s` rc 0; linker RWX warning disclosed; autogen-thin initial run
+  selected 0.1_pre10 but generated ebuild 14 lines missing body because body placed sibling of vars
+  (AutogenAtom has no top-level Body field); corrected spec moved body under vars; rerun artifact
+  `/root/gen-sgabios-2` (35 lines, bash -n rc 0, no template residue; pinned builtin-noop justified
+  because qemu/sgabios tags/releases APIs empty; asset GitHub archive commit 72f39d48 zip 34458 B
+  SHA512 `dbc578...` matches Manifest and generated download; zip root `sgabios-72f39d.../` 8 entries;
+  consumer qemu RDEPEND references sys-firmware/sgabios); generated `sgabios-0.1_pre10` build rc 0
+  (post_src_unpack mv sgabios-*; tc-ld-disable-gold/tc-export_build_env BUILD_CC/emake -j1; installed
+  same `/usr/share/sgabios/sgabios.bin` 4096 B; checksum differs `9d15f8...` due embedded BUILD_DATE
+  current time disclosed; smoke test -s rc 0; linker RWX warning disclosed); `cmp` generated output vs
+  deployed and deployed vs installed portage rc 0; semantic diff disclosed (version 0.1_pre10 preserved;
+  pinned commit archive asset; post_src_unpack mv; body placement fix; EAPI 7 preserved; KEYWORDS `*`
+  preserved; LICENSE Apache-2.0; SLOT 0; inherit toolchain-funcs preserved); sandbox kit copy restored
+  porcelain clean (tree ebuild + Manifest), scratch removed. No review comments/reviews on #782 at
+  capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then
+  pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1124 conversion verified and PR macaroni-os/kit-fixups#783 opened @
+  `fccae36` (one commit, 3 files: autogen base.yml +43, merge base.yml -1, merge base_autogen.yml +1;
+  `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:seabios-bin-autogen-1124-maya-xs`). Evidence captured:
+  baseline tree `seabios-bin-1.16.0` build rc 0; installed 7 firmware files (`/usr/share/seabios/
+  bios-256k.bin` 262144 B + `/usr/share/seavgabios/vgabios-{cirrus,isavga,virtio,qxl,stdvga,vmware}.bin`
+  39424/38912 B); smoke `test -s` bios rc 0; no warnings/QA notices; autogen-thin selected 1.16.0
+  (prebuilt binary xpak shape §3.67; pinned builtin-noop justified because seabios.org releases source
+  tarballs not prebuilt xpak; asset dev.gentoo.org/~ajak/distfiles/seabios-1.16.0-1.xpak 141506 B SHA512
+  `4007a6...` matches Manifest and generated download; xpak tar root `./` 12 entries; consumer qemu
+  RDEPEND references seabios-bin); artifact 24 lines, bash -n rc 0, no template residue; generated
+  `seabios-bin-1.16.0` build rc 0 (S `${WORKDIR}` preserved; src_unpack literal xpak name; mv usr ED;
+  installed same 7 files; smoke test -s rc 0; no warnings); `cmp` generated output vs deployed and
+  deployed vs installed portage rc 0; semantic diff disclosed (version 1.16.0 preserved; pinned prebuilt
+  xpak asset; S `${WORKDIR}`; src_unpack literal vs BINPKG; RDEPEND blocker preserved; EAPI 7 preserved;
+  KEYWORDS `*` preserved; LICENSE LGPL-3 GPL-3; SLOT 0); sandbox kit copy restored porcelain clean (tree
+  ebuild + Manifest), scratch removed. No review comments/reviews on #783 at capture time; PR mergeable
+  clean, one commit, files list verified. Next task: re-sweep feedback, then pick next unclaimed tracked
+  package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1120 conversion verified and PR macaroni-os/kit-fixups#785 opened @
+  `c48b6b1` (one commit, 3 files: autogen base.yml +87, merge base.yml -1, merge base_autogen.yml +1;
+  `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:edk2-ovmf-bin-autogen-1120-maya-xs`). Evidence captured:
+  baseline tree `edk2-ovmf-bin-202202` build rc 0; installed 6 `/usr/share/edk2-ovmf/*` firmware files,
+  2 `/usr/share/qemu/firmware/*.json`, docs `/usr/share/doc/edk2-ovmf-bin-202202/README.gentoo.bz2`;
+  smoke `test -s` OVMF_CODE.fd rc 0; readme.gentoo postinst message printed baseline; no warnings/QA
+  notices; autogen-thin selected 202202 (prebuilt binary xpak shape §3.67; pinned builtin-noop justified
+  because tianocore/edk2 releases source builds not prebuilt xpak; asset dev.gentoo.org/~ajak/distfiles/
+  edk2-ovmf-202202-1.xpak 2672386 B SHA512 `06783b...` matches Manifest and generated download; xpak tar
+  root `./` 17 entries; consumer qemu RDEPEND references edk2-ovmf-bin); artifact 63 lines, bash -n rc 0,
+  no template residue; extra_envs DISABLE_AUTOFORMATTING=true + DOC_CONTENTS block scalar rendered
+  correctly; generated `edk2-ovmf-bin-202202` build rc 0 (S `${WORKDIR}` preserved; src_unpack literal
+  xpak name; doc dir move + rm README.gentoo.bz2 + mv usr ED + readme.gentoo_create_doc + pkg_postinst
+  readme.gentoo_print_elog; installed same 9 files/docs; readme content matches baseline; generated build
+  log did not print readme.gentoo postinst message because replacing same version baseline disclosed;
+  smoke test -s rc 0; no warnings); `cmp` generated output vs deployed and deployed vs installed portage
+  rc 0; semantic diff disclosed (version 202202 preserved; pinned prebuilt xpak asset; S `${WORKDIR}`;
+  src_unpack literal vs BINPKG; src_install literal doc dir vs `${P/-bin/}`; extra_envs block scalar;
+  RDEPEND blocker preserved; EAPI 7 preserved; KEYWORDS `*` preserved; LICENSE BSD-2 MIT; SLOT 0; inherit
+  readme.gentoo-r1 preserved); queue check upstream head changed 4b7db03 → 0b5cac99 ([lang-kit] Bump Rust
+  1.101.0 direct commit touching only lang-kit files); branch rebased onto 0b5cac99, reran autogen-thin
+  artifact byte-identical, reran generated build rc 0, cmp rc 0; sandbox kit copy restored porcelain
+  clean (tree ebuild + Manifest), scratch removed. No review comments/reviews on #785 at capture time;
+  PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then pick next
+  unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1123 conversion verified and PR macaroni-os/kit-fixups#787 opened @
+  `1b1e150` (one commit, 12 files: autogen base.yml +152, merge base.yml -1, merge base_autogen.yml
+  +1, flat `autogen.kit.d/seabios/` 9-file payload; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:seabios-autogen-1123-maya-xs`). Evidence captured:
+  baseline tree `seabios-1.16.3` build rc 0 (installed 7 firmware files: bios-256k.bin 262144 B,
+  vgabios-cirrus/isavga 39424 B, qxl/stdvga/virtio/vmware 39936 B; smoke test -s bios rc 0; QA jobserver
+  unavailable, linker RWX/executable-stack warnings, iasl ACPI warnings/remarks, Kconfig EOF messages
+  disclosed; blocker uninstalled seabios-bin-1.16.0 during baseline install); autogen-thin selected
+  1.17.0 (seabios.org downloads HTML listing hrefs; matcher `seabios-[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz$`;
+  transform regex `^seabios-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz$` → `${1}`; artifact initial 129 lines
+  with `_emake iasl`; generated build initial attempt failed compile `No rule to make target 'iasl'`
+  because upstream 1.17.0 removed legacy ACPI tables/iasl target; corrected spec removes `_emake iasl`,
+  rerun artifact `/root/gen-seabios-2` 128 lines, bash -n rc 0, no template residue; asset 617504 B
+  SHA512 `0afe4f...` matches Manifest and generated download; root `seabios-1.17.0/` 304 entries;
+  consumer qemu RDEPEND uses seabios[seavgabios]); generated `seabios-1.17.0` build rc 0 (bios build +
+  seavgabios loop; installed same 7 firmware names, sizes all six vgabios 39936 B vs baseline cirrus/
+  isavga 39424 B disclosed; smoke test -s rc 0; QA jobserver unavailable/linker warnings/Kconfig EOF
+  messages disclosed; no iasl warnings in 1.17.0); `cmp` generated output vs deployed and deployed vs
+  installed portage rc 0; semantic diff disclosed (version 1.16.3 → 1.17.0 bump; HTML listing hrefs +
+  regex transform; no assets; files payload copied 9 files; body choose_target_chost/pkg_pretend/
+  src_prepare *.hex cleanup/tc-ld-force-bfd/_emake/src_compile/src_install; `_emake iasl` removed for
+  1.17.0 legacy ACPI removal; DEPEND iasl + PYTHON_DEPS preserved; RDEPEND empty omitted; PYTHON_COMPAT
+  python3+ preserved; inherit toolchain-funcs python-any-r1 preserved; IUSE debug +seavgabios preserved;
+  EAPI 7 preserved; KEYWORDS `*` preserved; LICENSE LGPL-3 GPL-3; SLOT 0); deployed tree Manifest after
+  ebuild manifest includes both old 1.16.3 and generated 1.17.0 entries; sandbox kit copy restored
+  porcelain clean (Manifest + files payload), scratch removed. No review comments/reviews on #787 at
+  capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then
+  pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
