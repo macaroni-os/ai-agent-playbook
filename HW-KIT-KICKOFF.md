@@ -57,7 +57,9 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/seabios-bin` | #1124 | macaroni-os/kit-fixups#783 @ `fccae36` (`seabios-bin-autogen-1124-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/edk2-ovmf-bin` | #1120 | macaroni-os/kit-fixups#785 @ `c48b6b1` (`edk2-ovmf-bin-autogen-1120-maya-xs`; 3 files, one commit, `ai_ass`; rebased onto `0b5cac99`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/seabios` | #1123 | macaroni-os/kit-fixups#787 @ `1b1e150` (`seabios-autogen-1123-maya-xs`; 12 files incl. flat `autogen.kit.d/seabios/` payload, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining children #1069–#1152 | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/edk2-ovmf` | #1121 | macaroni-os/kit-fixups#792 @ `24cb776` (`edk2-ovmf-autogen-1121-maya-xs`; 4 files incl. flat `autogen.kit.d/edk2-ovmf/edk2-ovmf-202105-werror.patch`, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `app-laptop/tp_smapi` | #1073 | macaroni-os/kit-fixups#791 @ `414bfb7` (`tp_smapi-autogen-1073-maya-xs`; 5 files incl. flat `autogen.kit.d/tp_smapi/` payload, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed children (excluding #1073, #1121) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -72,6 +74,14 @@ instead of autogening it (maintainer decision, §9).
   snapshot renewed 2026-12-28 10:54 CET. Fork URL `org-tekeli-borisp/macaronios-kit-fixups`
   (push by explicit URL; fork `mark-unstable` is at `4ab0799b` 2026-12-23, older than upstream —
   branch from upstream `ebce21e4`).
+- **`mark-contrib-1067-s2` — sibling sandbox for #1073 conversion (Incus).** Created 2026-12-29
+  by publishing `mark-contrib-1067-ours/clean-base` to alias `contrib-base-1067-s2` and launching
+  `mark-contrib-1067-s2`; `/kit-fixups` fetched/reset to upstream `mark-unstable` `0b5cac99`
+  ([lang-kit] Bump Rust 1.101.0); kit trees clean; mark-devkit 0.36.1; git identity `borisp` /
+  `boris.pigin@gmail.com`; kernel sources `sys-kernel/vanilla-sources-6.1.194` and `6.12.121`
+  installed and prepared (`make prepare modules_prepare`), `/usr/src/linux` symlink switched to
+  6.1.194 for baseline/generated build; `clean-base` snapshot created after reset. Used only for
+  #1073; do not touch `mark-contrib-1067-c` or `mark-contrib-1067-ours`.
 - Other containers (do NOT touch): `mark-contrib-1066` RUNNING (previous session / zsh #1068
   loop; its `clean-base` snapshot was the clone source), `mark-contrib-963` RUNNING (java-kit
   #963 loop), `mark-contrib-964` STOPPED (java-kit sibling), `mark-contrib-965` RUNNING (oracle
@@ -789,3 +799,62 @@ comment when merged.
   porcelain clean (Manifest + files payload), scratch removed. No review comments/reviews on #787 at
   capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback, then
   pick next unclaimed tracked package (`sys-power/nut` #1116 or another tracked child).
+- **2026-12-29 later:** #1073 conversion verified and PR macaroni-os/kit-fixups#791 opened @
+  `414bfb7` (one commit, 5 files: autogen base.yml +82, flat `autogen.kit.d/tp_smapi/` payload
+  `tp_smapi-0.40-initd` +92 / `tp_smapi-0.40-confd` +20, merge base.yml -1, merge base_autogen.yml
+  +2; `ai_ass`; fork head label accepted as `org-tekeli-borisp:tp_smapi-autogen-1073-maya-xs`).
+  Evidence captured: baseline tree `tp_smapi-0.43` build rc 0 on prepared kernel source 6.1.194
+  (installed `app-laptop/tp_smapi-0.43`; CONTENTS initd/confd/docs/modules; modinfo version 0.43;
+  `rc-service smapi status` stopped rc 3 no ThinkPad hardware); baseline 0.43 compile failure on
+  kernel 6.12.121 disclosed (`DEFINE_SEMAPHORE` macro requires 2 arguments, only 1 given; upstream
+  0.43 single-arg mutex declarations; implicit-int/undeclared mutex and `-Werror`; `make modules`
+  failed); upstream 0.45 official release asset `tp_smapi-0.45.tgz` 40001 B sha256 `627b15...`
+  matches GitHub API digest and sha512 `b66e765...` matches generated Manifest; upstream 0.45 adds
+  `LINUX_VERSION_CODE < KERNEL_VERSION(6,4,0)` / `#else DEFINE_SEMAPHORE(..., 1)` branch in both
+  `thinkpad_ec.c` and `tp_smapi.c`; root `tp_smapi-0.45/` matches `${P}`; autogen-thin selected
+  `0.45` (artifact 1444 B/63 lines, bash -n rc 0, no template residue; SRC_URI official release
+  asset URL with `-> tp_smapi-0.45.tgz`; staging files cmp tree files rc 0 each); generated
+  `tp_smapi-0.45` build rc 0 on 6.1.194 (installed qlist `app-laptop/tp_smapi-0.45`; CONTENTS
+  initd/confd/docs/modules; modinfo version 0.45 both modules; `rc-service smapi status` stopped
+  rc 3 disclosed; `cmp` installed vs generated rc 0; deployed tree ebuild vs generated rc 0);
+  generated 0.45 compile on 6.12.121 disclosed (`CC tp_smapi.o`/`CC thinkpad_ec.o` succeeded,
+  modpost failed due missing `Module.symvers` in prepared kernel source — environment limitation,
+  not package failure); semantic diff disclosed (EAPI 6→7, KEYWORDS amd64 x86→`*`, HOMEPAGE
+  evgeni→linux-thinkpad, SRC_URI release asset URL with `->`, DOCS README/CHANGES/TODO, RDEPEND/
+  DEPEND dmidecode, IUSE hdaps, inherit flag-o-matic linux-mod, newinitd/newconfd with copied
+  payload, no post_src_unpack/S override because root matches `${P}`); sandbox kit copy restored
+  porcelain clean; scratch removed. No review comments/reviews on #791 at capture time; PR
+  mergeable clean, one commit, files list verified, body starts `Closes:` with no attribution
+  trailer lines. Next task: re-sweep feedback, then pick next unclaimed tracked package
+  (`app-admin/hddtemp` #1069 savannah legacy or another tracked child).
+- **2026-12-29 later:** #1121 conversion verified and PR macaroni-os/kit-fixups#792 opened @
+  `24cb776` (one commit, 4 files: autogen base.yml +185, merge base.yml -1, merge base_autogen.yml
+  +1, flat `autogen.kit.d/edk2-ovmf/edk2-ovmf-202105-werror.patch`; `ai_ass`; fork head label accepted
+  as `org-tekeli-borisp:macaronios-kit-fixups:edk2-ovmf-autogen-1121-maya-xs`). Evidence captured:
+  baseline tree `edk2-ovmf-202105-r1` build rc 0 (staged binary tar/qemu firmware tar matching tree
+  Manifest; installed 6 `/usr/share/edk2-ovmf/*` firmware files, 3 `/usr/share/qemu/firmware/*.json`,
+  docs `/usr/share/doc/edk2-ovmf-202105-r1/README.gentoo.bz2`; smoke `test -s` OVMF_CODE.fd rc 0;
+  readme.gentoo postinst message printed baseline; blocker uninstalled edk2-ovmf-bin-202202 during
+  baseline install; no warnings/QA notices); autogen-thin selected 202105-r1 (prebuilt binary/source
+  hybrid shape §3.67; pinned builtin-noop justified because prebuilt binary asset is Gentoo dev tarball
+  for 202105-r1 vs upstream edk2 tags source; five assets matching tree Manifest: edk2 archive
+  edk2-stable202105 13702868 B SHA512 `c263345c...`, openssl submodule archive 9981169 B SHA512
+  `db2087c0...`, brotli submodule archive 23855739 B SHA512 `df8e9056...`, binary tar 2633188 B SHA512
+  `356c2110...`, qemu firmware tar 672 B SHA512 `6100502f...`; conditional Use fields !binary/binary/empty
+  match tree SRC_URI; artifact 149 lines, bash -n rc 0, no template residue; generated Manifest
+  byte-identical to tree Manifest; consumer qemu RDEPEND references edk2-ovmf); generated
+  `edk2-ovmf-202105-r1` binary default build rc 0 (fetched binary/qemu assets only; installed same
+  10 files/docs; readme content matches baseline; generated build log did not print readme.gentoo
+  postinst message because replacing same version baseline disclosed; smoke test -s rc 0; no
+  warnings); `cmp` generated output vs deployed and deployed vs installed portage rc 0; `cmp` generated
+  Manifest vs deployed rc 0; semantic diff disclosed (version 202105-r1 preserved; pinned prebuilt
+  binary/source hybrid assets; conditional Use matching tree SRC_URI; asset names match tree Manifest;
+  S explicit edk2-edk2-stable202105; files payload patch copied; PATCHES array + binary eapply_user/
+  non-binary default preserved; PYTHON_COMPAT python3+, PYTHON_REQ_USE sqlite, inherit python-any-r1
+  readme.gentoo-r1, IUSE +binary, REQUIRED_USE !amd64? ( binary ), conditional DEPEND, RDEPEND empty
+  omitted, DISABLE_AUTOFORMATTING + DOC_CONTENTS block scalar preserved; EAPI 7 preserved; KEYWORDS
+  amd64 arm64 ~ppc ppc64 x86 → `*`; LICENSE BSD-2 MIT; SLOT 0); sandbox kit copy restored porcelain
+  clean (tree ebuild + Manifest + files payload), scratch removed. No review comments/reviews on #792
+  at capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback,
+  then pick next unclaimed tracked package (`app-admin/hddtemp` #1069 savannah legacy or another
+  tracked child).
