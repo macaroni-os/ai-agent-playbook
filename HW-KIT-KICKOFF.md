@@ -61,7 +61,8 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `app-admin/hddtemp` | #1069 | macaroni-os/kit-fixups#788 @ `18a77df` (`hddtemp-autogen-1069-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 12 files incl. flat `autogen.kit.d/hddtemp/` payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `app-laptop/tp_smapi` | #1073 | macaroni-os/kit-fixups#791 @ `414bfb7` (`tp_smapi-autogen-1073-maya-xs`; 5 files incl. flat `autogen.kit.d/tp_smapi/` payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/bluez-firmware` | #1119 | macaroni-os/kit-fixups#794 @ `0241deb` (`bluez-firmware-drop-1119-maya-xs`; drop proposal: 1 file, merge base.yml -1, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1125, #1126–#1129, #1133–#1147, #1148–#1151) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/vgabios` | #1125 | macaroni-os/kit-fixups#796 @ `9203d38` (`vgabios-drop-1125-maya-xs`; drop proposal: 1 file, merge base.yml -1, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1126–#1129, #1133–#1147, #1148–#1151) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -882,3 +883,25 @@ comment when merged.
   files list verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep
   feedback, then process remaining unclaimed firmware children (#1125, #1126–#1129, #1133–#1147,
   #1148–#1151) under the final-task maintained/consumer check.
+- **2026-12-29 later:** #1125 (`sys-firmware/vgabios`) claimed in `mark-contrib-1067-s2`
+  (comment ID 8201598772) and drop proposal PR macaroni-os/kit-fixups#796 opened @ `9203d38`
+  (`vgabios-drop-1125-maya-xs`; one commit, 1 file: merge base.yml -1; `ai_ass`; fork head label
+  accepted as `org-tekeli-borisp:vgabios-drop-1125-maya-xs`). Evidence captured: tree
+  `vgabios-0.7a-r1.ebuild` (EAPI 4, `HOMEPAGE=http://www.nongnu.org/vgabios/`, SRC_URI savannah
+  0.7a.tgz + dev.gentoo.org fixes tar.bz2, LICENSE LGPL-2.1, IUSE binary debug, DEPEND !binary?
+  sys-devel/dev86, no files payload; Manifest DIST vgabios-0.7a.tgz 1506655 B SHA512 `35d789...`
+  and fixes tar.bz2 2602 B SHA512 `30992...`); consumer grep exact `sys-firmware/vgabios` no matches
+  in any kit; `vgabios` string matches seabios builds own vgabios under `/usr/share/seavgabios`,
+  qemu RDEPEND uses `sys-firmware/seabios[seavgabios]` and removes qemu vgabios; no consumer atom
+  references package, no other kit serves; upstream savannah source URL 301→download.savannah.
+  nongnu.org, 302→mirror, HTTP 200 1506655 B last-modified Sun, 30 Oct 2011; homepage HTTP 200;
+  latest release old 0.7a (2011); legacy Gentoo fixes asset
+  `https://dev.gentoo.org/~cardoe/distfiles/vgabios-0.7a-fixes-1.tar.bz2` HTTP 404; package not
+  used by any consumer and legacy fixes asset dead; proposal drops atom from merge.kit.d/base.yml
+  without autogen cluster/base_autogen move (maintainer decision proposal per §9/issue note); diff
+  stat 1 deletion; diff only hunk `- - pkg: sys-firmware/vgabios`; diff check rc 0; base_autogen
+  unchanged; kit copy clean; branch based on upstream mark-unstable `0b5cac99` unchanged at capture,
+  no rebase needed; PR mergeable clean, one commit, files list verified, body starts `Closes:` with
+  no attribution trailer lines. Next task: re-sweep feedback, then process remaining unclaimed
+  firmware children (#1126–#1129, #1133–#1147, #1148–#1151) under final-task maintained/consumer
+  check.
