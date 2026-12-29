@@ -69,7 +69,9 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/sof-firmware` | #1149 | macaroni-os/kit-fixups#801 @ `ee8cce7` (`sof-firmware-autogen-1149-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/midisport-firmware` | #1148 | macaroni-os/kit-fixups#802 @ `dfe8f32` (`midisport-firmware-autogen-1148-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 5 files incl. flat `autogen.kit.d/midisport-firmware/` 2-file payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/tt-s2-6400-firmware` | #1150 | macaroni-os/kit-fixups#803 @ `c829bd4` (`tt-s2-6400-firmware-autogen-1150-maya-xs`; 3 files, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1129, #1133–#1147) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl1000-ucode` | #1133 | macaroni-os/kit-fixups#805 @ `0b1a166` (`iwl1000-ucode-autogen-1133-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl2000-ucode` | #1134 | macaroni-os/kit-fixups#806 @ `61dfabc` (`iwl2000-ucode-autogen-1134-maya-xs`; 3 files, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1129, #1135–#1147) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1044,3 +1046,45 @@ comment when merged.
   capture time; PR mergeable clean, one commit, files list verified, body starts `Closes:` with no
   attribution trailer lines. Next task: re-sweep feedback, then process remaining unclaimed firmware
   children (#1129, #1133–#1147) under final-task maintained/consumer check.
+- **2026-12-29 later:** sibling PRs observed: #1084 (`net-wireless/bluez`) PR macaroni-os/kit-fixups#804
+  opened @ `85aa00c` (`bluez-autogen-1084-maya-xs`; 8 files incl. flat `autogen.kit.d/bluez/` 5-file
+  payload, one commit, `ai_ass`, mergeable clean); #1133 (`sys-firmware/iwl1000-ucode`) claimed in
+  `mark-contrib-1067-c` (comment ID 8202555804) and PR macaroni-os/kit-fixups#805 opened @ `0b1a166`
+  (`iwl1000-ucode-autogen-1133-maya-xs`; 3 files, one commit, `ai_ass`, mergeable clean); skipped
+  here to avoid duplicate work.
+- **2026-12-29 later:** #1134 (`sys-firmware/iwl2000-ucode`) claimed by this loop in
+  `mark-contrib-1067` (comment ID 8202839457) and converted; PR macaroni-os/kit-fixups#806 opened @
+  `61dfabc` (`iwl2000-ucode-autogen-1134-maya-xs`; one commit, 3 files: autogen base.yml +52,
+  merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:iwl2000-ucode-autogen-1134-maya-xs`). Evidence captured:
+  tree `iwl2000-ucode-18.168.6.1.ebuild` (no EAPI line/Portage default EAPI 0, MY_PN=${PN/iwl/iwlwifi-},
+  DESCRIPTION/HOMEPAGE, SRC_URI http://linuxwireless.org/attachments/en/users/Drivers/iwlwifi/
+  iwlwifi-2000-ucode-${PV}.tgz, LICENSE ipw3945, SLOT 0, KEYWORDS ~amd64 ~x86, IUSE empty,
+  S WORKDIR/MY_PN-PV, src_compile :;, src_install insinto /lib/firmware + doins iwlwifi-2000-6.ucode
+  + dodoc README*, no files payload; Manifest DIST iwlwifi-2000-ucode-18.168.6.1.tgz 341558 SHA512
+  `6f629b70...` only, no BLAKE2B); upstream source URL HTTP 301->HTTPS then HTTPS 404; homepage
+  HTTP 301->HTTPS 308->/en/users/Drivers/iwlwifi/ 404; Macaroni distfiles mirror URL HTTP 200
+  341558 B SHA512 `6f629b70...` tar root `iwlwifi-2000-ucode-18.168.6.1/` with LICENSE/README/
+  iwlwifi-2000-6.ucode; consumer grep across all kits for sys-firmware/iwl2000-ucode / iwl2000-ucode
+  matches only own ebuild/Manifest, no RDEPEND/DEPEND consumer reference in any kit; upstream source
+  dead but exact distfile served by Macaroni mirror so autogen conversion taken rather than drop
+  proposal; spec builtin-noop pinned versions 18.168.6.1, asset name template
+  iwlwifi-2000-ucode-{{ .Values.version }}.tgz URL Macaroni mirror, vars license ipw3945/desc/homepage/
+  s WORKDIR/iwlwifi-2000-ucode-{{ .Values.version }}/body src_compile :; + src_install; autogen-thin
+  rc 0 selected version 18.168.6.1, artifact 23 lines, bash -n rc 0, no template residue; generated
+  Manifest adds BLAKE2B digest while preserving SHA512/size (tree Manifest lacked BLAKE2B disclosed);
+  generated Manifest byte-identical to deployed Manifest; generated download SHA512 matches tree
+  Manifest; baseline tree build rc 0 (staged mirror asset; no dependency install; installed
+  iwl2000-ucode-18.168.6.1; installed firmware iwlwifi-2000-6.ucode 695876 B + docs README.bz2;
+  smoke test -s firmware rc 0; prebuilt data-only package no executable smoke disclosed; no warnings/
+  QA notices; preserved-libs notice libplist disclosed); generated ebuild+Manifest deployed and
+  `ebuild manifest` rc 0; generated build rc 0 fetched asset, unpacked root iwlwifi-2000-ucode-18.168.6.1,
+  installed same firmware/docs; smoke same; `cmp` generated output vs deployed and deployed vs
+  installed portage rc 0; `cmp` generated Manifest vs deployed rc 0; semantic diff disclosed (EAPI
+  default 0->7, KEYWORDS ~amd64 ~x86->`*`, SRC_URI upstream dead http->Macaroni mirror https explicit
+  asset name, S explicit, MY_PN var removed, IUSE empty omitted, SLOT/LICENSE/src_compile/src_install
+  preserved, Manifest BLAKE2B added); kit copy restored porcelain clean (tree ebuild + Manifest),
+  scratch removed. No review comments/reviews on #806 at capture time; PR mergeable clean, one commit,
+  files list verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep
+  feedback, then process remaining unclaimed firmware children (#1129, #1135–#1147) under final-task
+  maintained/consumer check.
