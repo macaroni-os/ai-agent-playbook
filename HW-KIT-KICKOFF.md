@@ -909,12 +909,49 @@ comment when merged.
   no attribution trailer lines. Next task: re-sweep feedback, then process remaining unclaimed
   firmware children (#1126–#1129, #1133–#1147, #1148–#1151) under final-task maintained/consumer
   check.
-- **2026-12-29 later:** sibling claims observed: #1126 (`sys-firmware/atmel-firmware`) claimed by
-  another agent in `mark-contrib-1067` (comment ID 8201688899, no PR yet); #1151
-  (`sys-firmware/zd1201-firmware`) claimed by another agent in `mark-contrib-1067-c` (comment ID
-  8201543151) and PR macaroni-os/kit-fixups#797 opened @ `d2cb4f0`
-  (`zd1201-firmware-autogen-1151-maya-xs`; 3 files, one commit, `ai_ass`, mergeable clean); skipped
-  here to avoid duplicate work.
+- **2026-12-29 later:** sibling claim observed: #1151 (`sys-firmware/zd1201-firmware`) claimed by
+  another agent in `mark-contrib-1067-c` (comment ID 8201543151) and PR macaroni-os/kit-fixups#797
+  opened @ `d2cb4f0` (`zd1201-firmware-autogen-1151-maya-xs`; 3 files, one commit, `ai_ass`,
+  mergeable clean); skipped here to avoid duplicate work.
+- **2026-12-29 later:** #1126 (`sys-firmware/atmel-firmware`) claimed by this loop in
+  `mark-contrib-1067` (comment ID 8201688899) and converted; PR macaroni-os/kit-fixups#799 opened @
+  `091ad38` (`atmel-firmware-autogen-1126-maya-xs`; one commit, 3 files: autogen base.yml +84,
+  merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:atmel-firmware-autogen-1126-maya-xs`). Evidence captured:
+  tree `atmel-firmware-1.3-r1.ebuild` (EAPI 5, inherit toolchain-funcs, DESCRIPTION/HOMEPAGE,
+  SRC_URI `http://www.thekelleys.org.uk/atmel/${P}.tar.gz`, LICENSE Atmel, SLOT 0, KEYWORDS
+  amd64 ~ppc x86, IUSE pcmcia usb, RDEPEND wireless-tools-26-r1 + pcmciautils, src_compile
+  tc-export CC/emake atmel_fwl, src_install mv images/atmel_at76c504c-wpa.bin → atmel_at76c504-wpa.bin,
+  doins images/*.bin, optional usb/pcmcia, dosbin atmel_fwl/atmel_fwl.pl, doman atmel_fwl.8,
+  dodoc README VERSION, pkg_postinst/pkg_postrm cardmgr HUP; no files payload; Manifest DIST
+  atmel-firmware-1.3.tar.gz 470254 B SHA512 `e8776700...`); upstream Apache autoindex
+  `https://thekelleys.org.uk/atmel/` HTTP 200 lists atmel-firmware-1.2/1.3.tar.gz (latest 1.3,
+  Last-Modified 2005-05-07); asset URL HTTP 200 470254 B SHA512 `e8776700...` tar root
+  `atmel-firmware-1.3/` (34 entries); consumer grep across all kits for `sys-firmware/atmel-firmware`
+  and `atmel-firmware` matches only own ebuild/Manifest, no RDEPEND/DEPEND consumer reference in any
+  kit; upstream listing alive so autogen conversion taken rather than drop proposal; spec
+  builtin-dirlisting matcher `atmel-firmware-[0-9.]+\.tar\.gz$` regex transform to `${1}`, pinned
+  asset `{{ .Values.p }}.tar.gz` URL `https://thekelleys.org.uk/atmel/{{ .Values.p }}.tar.gz`;
+  package `revision: 1` preserves tree 1.3-r1 while upstream selected 1.3; first autogen-thin run
+  with `.Values.version` asset template attempted atmel-firmware-1.3-r1.tar.gz 404 because
+  `.Values.version` includes revision suffix, switched to `.Values.p` and reran; autogen-thin rc 0,
+  selected version 1.3 + append revision 1, artifact 53 lines, bash -n rc 0, no template residue;
+  generated Manifest byte-identical to tree Manifest; generated download SHA512 matches tree
+  Manifest; baseline tree build rc 0 (staged asset; installed dependency net-wireless/wireless-tools-
+  30_pre9::net-kit first; installed atmel-firmware-1.3-r1; 2 docs, 1 man page, 2 sbin scripts, 14
+  firmware files; smoke test -x atmel_fwl/atmel_fwl.pl rc 0, test -s atmel_at76c504-wpa.bin rc 0,
+  no-args atmel_fwl usage rc 1; upstream C warning `atmel_fwl.c:40:1: warning: return type defaults
+  to ‘int’ [-Wimplicit-int]` disclosed; preserved-libs notice from libplist disclosed); generated
+  ebuild+Manifest deployed and `ebuild manifest` rc 0; generated build rc 0 fetched asset, unpacked
+  atmel-firmware-1.3, compiled same warning, installed same files/docs; smoke same; `cmp` generated
+  output vs deployed and deployed vs installed portage rc 0; `cmp` generated Manifest vs deployed
+  rc 0; semantic diff disclosed (EAPI 5→7, KEYWORDS amd64 ~ppc x86→`*`, SRC_URI http→https explicit
+  asset rename, dropped bug-reference comment, RDEPEND trailing tab line generated template artifact,
+  revision 1 preserved); kit copy restored porcelain clean (tree ebuild + Manifest), scratch removed.
+  No review comments/reviews on #799 at capture time; PR mergeable clean, one commit, files list
+  verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep feedback,
+  then process remaining unclaimed firmware children (#1128–#1129, #1133–#1147, #1148–#1150) under
+  final-task maintained/consumer check.
 - **2026-12-29 later:** #1127 (`sys-firmware/b43-firmware`) claimed in `mark-contrib-1067-s2`
   (comment ID 8201895246) and drop proposal PR macaroni-os/kit-fixups#798 opened @ `2c9e26b`
   (`b43-firmware-drop-1127-maya-xs`; one commit, 1 file: merge base.yml -1; `ai_ass`; fork head
