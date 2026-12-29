@@ -58,8 +58,10 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/edk2-ovmf-bin` | #1120 | macaroni-os/kit-fixups#785 @ `c48b6b1` (`edk2-ovmf-bin-autogen-1120-maya-xs`; 3 files, one commit, `ai_ass`; rebased onto `0b5cac99`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/seabios` | #1123 | macaroni-os/kit-fixups#787 @ `1b1e150` (`seabios-autogen-1123-maya-xs`; 12 files incl. flat `autogen.kit.d/seabios/` payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/edk2-ovmf` | #1121 | macaroni-os/kit-fixups#792 @ `24cb776` (`edk2-ovmf-autogen-1121-maya-xs`; 4 files incl. flat `autogen.kit.d/edk2-ovmf/edk2-ovmf-202105-werror.patch`, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `app-admin/hddtemp` | #1069 | macaroni-os/kit-fixups#788 @ `18a77df` (`hddtemp-autogen-1069-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 12 files incl. flat `autogen.kit.d/hddtemp/` payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `app-laptop/tp_smapi` | #1073 | macaroni-os/kit-fixups#791 @ `414bfb7` (`tp_smapi-autogen-1073-maya-xs`; 5 files incl. flat `autogen.kit.d/tp_smapi/` payload, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed children (excluding #1073, #1121) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/bluez-firmware` | #1119 | macaroni-os/kit-fixups#794 @ `0241deb` (`bluez-firmware-drop-1119-maya-xs`; drop proposal: 1 file, merge base.yml -1, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1125, #1126–#1129, #1133–#1147, #1148–#1151) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -858,3 +860,25 @@ comment when merged.
   at capture time; PR mergeable clean, one commit, files list verified. Next task: re-sweep feedback,
   then pick next unclaimed tracked package (`app-admin/hddtemp` #1069 savannah legacy or another
   tracked child).
+- **2026-12-29 later:** #1069 (`app-admin/hddtemp`) was claimed by another agent in
+  `mark-contrib-1067-c` (comment ID 8199545274) and PR macaroni-os/kit-fixups#788 opened @
+  `18a77df` (`hddtemp-autogen-1069-maya-xs`; 12 files incl. flat `autogen.kit.d/hddtemp/` payload,
+  one commit, `ai_ass`, mergeable clean); skipped here to avoid duplicate work.
+- **2026-12-29 later:** #1119 (`sys-firmware/bluez-firmware`) claimed in `mark-contrib-1067-s2`
+  (comment ID 8201317258) and drop proposal PR macaroni-os/kit-fixups#794 opened @ `0241deb`
+  (`bluez-firmware-drop-1119-maya-xs`; one commit, 1 file: merge base.yml -1; `ai_ass`; fork head
+  label accepted as `org-tekeli-borisp:bluez-firmware-drop-1119-maya-xs`). Evidence captured: tree
+  `bluez-firmware-1.2.ebuild` (EAPI 5, `SRC_URI=http://bluez.sourceforge.net/download/${P}.tar.gz`,
+  `RESTRICT=bindist mirror`, no files payload; Manifest DIST 370623 B SHA512 `15db2f...`); consumer
+  grep across all kit ebuilds/files matches only own `LICENSE="bluez-firmware"` and Manifest, no
+  RDEPEND/DEPEND reference in any kit, no other kit serves package; upstream source URL 301→HTTPS
+  then HTTP 404; homepage 301→HTTPS then 302 to sourceforge.net/projects/bluez/; SourceForge
+  OldFiles lists bluez-1.1/pre3/pre2 only, `/projects/bluez/files/bluez-firmware/` 404 page not
+  found; package source dead and not maintained/available upstream; proposal drops atom from
+  merge.kit.d/base.yml without autogen cluster/base_autogen move (maintainer decision proposal per
+  §9/issue note); `git diff --stat` 1 deletion; diff only hunk `- - pkg: sys-firmware/bluez-firmware`;
+  `git diff --check` rc 0; base_autogen.yml unchanged; kit copy clean; branch based on upstream
+  mark-unstable `0b5cac99` unchanged at capture, no rebase needed; PR mergeable clean, one commit,
+  files list verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep
+  feedback, then process remaining unclaimed firmware children (#1125, #1126–#1129, #1133–#1147,
+  #1148–#1151) under the final-task maintained/consumer check.
