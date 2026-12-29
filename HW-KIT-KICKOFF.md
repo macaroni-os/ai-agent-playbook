@@ -66,7 +66,10 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/zd1201-firmware` | #1151 | macaroni-os/kit-fixups#797 @ `d2cb4f0` (`zd1201-firmware-autogen-1151-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/b43-firmware` | #1127 | macaroni-os/kit-fixups#798 @ `2c9e26b` (`b43-firmware-drop-1127-maya-xs`; drop proposal: 1 file, merge base.yml -1, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/b43legacy-firmware` | #1128 | macaroni-os/kit-fixups#800 @ `2a276df` (`b43legacy-firmware-drop-1128-maya-xs`; drop proposal: 1 file, merge base.yml -1, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1129, #1133–#1147, #1148–#1150) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/sof-firmware` | #1149 | macaroni-os/kit-fixups#801 @ `ee8cce7` (`sof-firmware-autogen-1149-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/midisport-firmware` | #1148 | macaroni-os/kit-fixups#802 @ `dfe8f32` (`midisport-firmware-autogen-1148-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 5 files incl. flat `autogen.kit.d/midisport-firmware/` 2-file payload, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/tt-s2-6400-firmware` | #1150 | macaroni-os/kit-fixups#803 @ `c829bd4` (`tt-s2-6400-firmware-autogen-1150-maya-xs`; 3 files, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1129, #1133–#1147) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -996,3 +999,48 @@ comment when merged.
   verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep feedback,
   then process remaining unclaimed firmware children (#1129, #1133–#1147, #1148–#1150) under
   final-task maintained/consumer check.
+- **2026-12-29 later:** sibling PRs observed: #1149 (`sys-firmware/sof-firmware`) claimed in
+  `mark-contrib-1067-c` (comment ID 8201844562) and PR macaroni-os/kit-fixups#801 opened @ `ee8cce7`
+  (`sof-firmware-autogen-1149-maya-xs`; 3 files, one commit, `ai_ass`, mergeable clean); #1148
+  (`sys-firmware/midisport-firmware`) claimed in `mark-contrib-1067-c` (comment ID 8202194621) and
+  PR macaroni-os/kit-fixups#802 opened @ `dfe8f32` (`midisport-firmware-autogen-1148-maya-xs`; 5
+  files incl. flat `autogen.kit.d/midisport-firmware/` 2-file payload, one commit, `ai_ass`,
+  mergeable clean); skipped here to avoid duplicate work.
+- **2026-12-29 later:** #1150 (`sys-firmware/tt-s2-6400-firmware`) claimed by this loop in
+  `mark-contrib-1067` (comment ID 8202440416) and converted; PR macaroni-os/kit-fixups#803 opened @
+  `c829bd4` (`tt-s2-6400-firmware-autogen-1150-maya-xs`; one commit, 3 files: autogen base.yml +53,
+  merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:tt-s2-6400-firmware-autogen-1150-maya-xs`). Evidence
+  captured: tree `tt-s2-6400-firmware-0.5.1.ebuild` (EAPI 5, RESTRICT mirror bindist, DESCRIPTION/
+  HOMEPAGE, SRC_URI three http://www.aregel.de/file_download/...zip URLs, LICENSE all-rights-reserved,
+  SLOT 0, KEYWORDS ~amd64 ~x86, IUSE empty, DEPEND app-arch/unzip, RDEPEND empty, S WORKDIR,
+  src_install insinto /lib/firmware + doins dvb-ttpremium-fpga-01.fw/dvb-ttpremium-loader-01.fw/
+  dvb-ttpremium-st7109-01.fw; no files payload; Manifest three DIST entries with SHA512s matching
+  assets); upstream homepage http://www.aregel.de/ HTTP 200 WordPress blog not firmware listing,
+  fixed file_download IDs 28/26/7 no machine-readable version listing -> pinned builtin-noop
+  justified; HTTPS asset URLs HTTP 200: st7109 zip 2075442 B SHA512 `8d209793...` Last-Modified
+  2023-12-28 (Changelog 1358 B, dvb-ttpremium-st7109-01.fw 2078705 B, Licenses 112 B), fpga zip
+  90791 B SHA512 `7083a14a...` (dvb-ttpremium-fpga-01.fw 372179 B), loader zip 9841 B SHA512
+  `d0fddfea...` (dvb-ttpremium-loader-01.fw 15784 B); consumer grep across all kits for
+  sys-firmware/tt-s2-6400-firmware matches only own ebuild/Manifest, no RDEPEND/DEPEND consumer
+  reference in any kit; upstream fixed file URLs alive so autogen conversion taken rather than drop
+  proposal; ACCEPT_LICENSE `* -@EULA Oracle-BCLA-JavaSE` accepts all-rights-reserved (license file
+  exists, not in @EULA); spec builtin-noop pinned versions 0.5.1, assets names match tree Manifest
+  distfiles, URLs HTTPS aregel file_download IDs, vars license all-rights-reserved/desc/homepage/
+  depend app-arch/unzip/restrict bindist (tree mirror bindist -> bindist per §3.52 proprietary/
+  prebuilt convention)/s WORKDIR/body src_install; autogen-thin rc 0 selected version 0.5.1, artifact
+  25 lines, bash -n rc 0, no template residue; generated Manifest byte-identical to tree Manifest;
+  generated downloads SHA512 match tree Manifest; baseline tree build rc 0 (staged assets; app-arch/
+  unzip-6.0_p29 already installed; installed tt-s2-6400-firmware-0.5.1; installed 3 firmware files
+  sizes 2078705/15784/372179 B; no docs/man; smoke test -s st7109 fw rc 0; prebuilt data-only package
+  no executable smoke disclosed; no warnings/QA notices; preserved-libs notice libplist disclosed);
+  generated ebuild+Manifest deployed and `ebuild manifest` rc 0; generated build rc 0 fetched all
+  three assets, unpacked all three to WORKDIR, installed same 3 firmware files; smoke same; `cmp`
+  generated output vs deployed and deployed vs installed portage rc 0; `cmp` generated Manifest vs
+  deployed rc 0; semantic diff disclosed (EAPI 5→7, KEYWORDS ~amd64 ~x86→`*`, SRC_URI http→https
+  explicit asset names, RESTRICT mirror bindist→bindist, DEPEND trailing tab line generated template
+  artifact, empty IUSE/RDEPEND omitted, SLOT 0/LICENSE/S/src_install preserved); kit copy restored
+  porcelain clean (tree ebuild + Manifest), scratch removed. No review comments/reviews on #803 at
+  capture time; PR mergeable clean, one commit, files list verified, body starts `Closes:` with no
+  attribution trailer lines. Next task: re-sweep feedback, then process remaining unclaimed firmware
+  children (#1129, #1133–#1147) under final-task maintained/consumer check.
