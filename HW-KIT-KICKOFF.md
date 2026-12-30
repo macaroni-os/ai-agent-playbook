@@ -1313,6 +1313,46 @@ comment when merged.
   body starts `Closes:` with no attribution trailer lines. Next task: re-sweep feedback, then process
   remaining unclaimed firmware children (#1135, #1136, #1138, #1139, #1145) under final-task
   maintained/consumer check.
+- **2026-12-30 later:** #1135 (`sys-firmware/iwl3160-7260-bt-ucode`) claimed by this loop in
+  `mark-contrib-1067-s2` (comment ID 8204341121) and converted; PR macaroni-os/kit-fixups#818 opened
+  @ `5de5a60` (`iwl3160-7260-bt-ucode-autogen-1135-maya-xs`; one commit, 3 files: autogen base.yml
+  +51, merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:iwl3160-7260-bt-ucode-autogen-1135-maya-xs`). Evidence
+  captured: tree `iwl3160-7260-bt-ucode-37.8.10_p2.ebuild` (EAPI 5, inherit linux-info, DESCRIPTION
+  Firmware for Intel (R) Wireless 3160, 7260, 7265 Bluetooth, HOMEPAGE wireless.kernel.org iwlwifi,
+  SRC_URI mirror://gentoo/${P}.tgz, LICENSE ipw3945, SLOT 0, KEYWORDS ~amd64 ~x86, IUSE empty, DEPEND
+  empty, RDEPEND !sys-kernel/linux-firmware[-savedconfig], S WORKDIR, CONFIG_CHECK ~IWLMVM,
+  ERROR_IWLMVM message, pkg_pretend kernel_is lt 3 10 0 ewarn, src_install insinto /lib/firmware +
+  doins -r ${S}/intel, no files payload; Manifest DIST iwl3160-7260-bt-ucode-37.8.10_p2.tgz 78372 B
+  BLAKE2B 5abb7abc... SHA512 73399fcf...); consumer grep across all kits for
+  sys-firmware/iwl3160-7260-bt-ucode / iwl3160-7260-bt-ucode matches iwl3160-ucode and iwl7260-ucode
+  RDEPEND bluetooth? ( sys-firmware/iwl3160-7260-bt-ucode ), package needed by consumers, no other kit
+  serves package; upstream homepage wireless.kernel.org 301->wireless.wiki.kernel.org 301->archive.kernel.org
+  oldwiki 301->wireless.docs.kernel.org iwlwifi.html HTTP 404; Gentoo distfiles URL HTTP 404; Macaroni
+  mirror URL https://distfiles.macaronios.org/mark-distfiles/distfiles/iwl3160-7260-bt-ucode-37.8.10_p2.tgz
+  HTTP 200 78372 B last-modified Wed, 05 Mar 2025 SHA512 matches tree Manifest, BLAKE2B matches tree
+  Manifest; downloaded asset SHA512 73399fcf... matches tree Manifest, archive root intel/ 10 entries
+  (9 firmware .bseq files); spec builtin-noop pinned versions 37.8.10_p2, asset name template
+  iwl3160-7260-bt-ucode-{{ .Values.version }}.tgz URL Macaroni mirror, vars license ipw3945/desc/homepage/
+  inherit linux-info/rdepend/s WORKDIR/body CONFIG_CHECK + ERROR_IWLMVM + pkg_pretend + src_install;
+  autogen-thin rc 0 selected version 37.8.10_p2, generated ebuild 967 B/30 lines, bash -n rc 0, no
+  template residue, SRC_URI Macaroni mirror URL explicit asset name, generated Manifest byte-identical
+  to tree Manifest (cmp rc 0), generated download SHA512 matches tree Manifest; baseline tree build rc 0
+  on prepared kernel source 6.1.194, installed sys-firmware/iwl3160-7260-bt-ucode-37.8.10_p2, installed
+  9 firmware files under /lib/firmware/intel (ibt-hw-37.7.bseq, ibt-hw-37.8.bseq, ibt-hw-37.7.10-fw-*,
+  ibt-hw-37.8.10-fw-*), no docs, soft CONFIG_IWLMVM warning disclosed (kernel .config lacks
+  CONFIG_IWLMVM; CONFIG_CHECK ~IWLMVM soft warning not fatal); generated 37.8.10_p2 deployed and build
+  rc 0 on kernel 6.1.194, installed same package, same 9 firmware files, same soft CONFIG_IWLMVM warning,
+  smoke test -s firmware files rc 0 (prebuilt data-only package no executable smoke disclosed), no docs,
+  ebuild manifest rc 0, cmp installed portage ebuild vs generated rc 0, deployed tree ebuild vs generated
+  rc 0, deployed Manifest vs generated rc 0; semantic diff disclosed (EAPI 5->7, KEYWORDS ~amd64 ~x86->*,
+  SRC_URI mirror://gentoo/${P}.tgz->Macaroni mirror URL explicit asset name, SLOT 0 default preserved,
+  IUSE empty omitted, DEPEND empty omitted, RDEPEND preserved, S WORKDIR preserved, CONFIG_CHECK/
+  ERROR_IWLMVM/pkg_pretend/src_install preserved, Gentoo copyright comment dropped, Manifest byte-identical
+  BLAKE2B/SHA512/size); kit copy restored porcelain clean (tree ebuild + Manifest), scratch removed. No
+  review comments/reviews on #818 at capture time; PR mergeable clean, one commit, files list verified,
+  body starts `Closes:` with no attribution trailer lines. Next task: re-sweep feedback, then process
+  remaining unclaimed firmware children (#1136, #1145) under final-task maintained/consumer check.
 - **2026-12-30 later:** sibling claim observed: #1138 (`sys-firmware/iwl4965-ucode`) claimed in
   `mark-contrib-1067-c` (comment ID 8204193372) and PR macaroni-os/kit-fixups#815 opened @ `654362e`
   (`iwl4965-ucode-autogen-1138-maya-xs`; 3 files, one commit, `ai_ass`, mergeable clean); skipped
