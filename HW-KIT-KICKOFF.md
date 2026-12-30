@@ -86,12 +86,14 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl3160-ucode` | #1136 | macaroni-os/kit-fixups#819 @ `fe5fbff` (`iwl3160-ucode-autogen-1136-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **CLAIMED by another agent (no PR yet)** | `sys-firmware/iwl7260-ucode` | #1145 | comment ID 8205036014 in `mark-contrib-1067-c` |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/flashrom` | #1092 | macaroni-os/kit-fixups#822 @ `46a1f05` (`flashrom-autogen-1092-maya-xs`; 6 files incl. flat `autogen.kit.d/flashrom/` 3-file payload, one commit, `ai_ass`) |
-| **CLAIMED by another agent (no PR yet)** | `app-pda/libimobiledevice` | #1074 | user reported being processed by another agent |
+| **OPEN — PR awaiting review (mergeable clean)** | `app-pda/libimobiledevice` | #1074 | macaroni-os/kit-fixups#828 @ `9bca1cf` (`libimobiledevice-autogen-1074-maya-xs`; handled by another agent; one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-libs/freeipmi` | #1108 | macaroni-os/kit-fixups#823 @ `f6e6f7f` (`freeipmi-autogen-1108-maya-xs`; 8 files incl. flat `autogen.kit.d/freeipmi/` 5-file payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lshw` | #1097 | macaroni-os/kit-fixups#824 @ `7b9db79` (`lshw-autogen-1097-maya-xs`; 6 files incl. flat `autogen.kit.d/lshw/` 3-file payload, one commit, `ai_ass`) |
-| **CLAIMED by another agent (no PR yet)** | `app-misc/lirc` | #1078 | comment ID 8212445731 in `mark-contrib-1067-c`; our duplicate claim comment ID 8213395830 deleted |
+| **OPEN — PR awaiting review (mergeable clean)** | `app-misc/lirc` | #1078 | macaroni-os/kit-fixups#825 @ `b591e40` (`lirc-autogen-1078-maya-xs`; handled by another agent in `mark-contrib-1067-c`; one commit, `ai_ass`; our duplicate claim comment ID 8213395830 deleted) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lm_sensors` | #1096 | macaroni-os/kit-fixups#826 @ `efdd509` (`lm_sensors-autogen-1096-maya-xs`; 14 files incl. flat `autogen.kit.d/lm_sensors/` 11-file payload, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining non-firmware children (#1105, #1106, #1114) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/usb_modeswitch` | #1105 | macaroni-os/kit-fixups#827 @ `f2f5eee` (`usb-modeswitch-autogen-1105-maya-xs`; handled by another agent in `mark-contrib-1067-c`; one commit, `ai_ass`; our duplicate claim comment ID 8214107701 deleted) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-block/gparted` | #1106 | macaroni-os/kit-fixups#829 @ `0f0da9a` (`gparted-autogen-1106-maya-xs`; 3 files, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining non-firmware child (#1114 apcupsd) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1608,3 +1610,74 @@ comment when merged.
   report), #1105 usb_modeswitch, #1106 gparted, #1114 apcupsd. Next task: re-sweep feedback, then claim
   and process one remaining unclaimed child serially, re-checking comments/assignees/PRs immediately before
   claiming because other agents work the same list.
+- **2026-12-30 later:** sibling PRs observed while re-sweeping remaining non-firmware children:
+  #1074 `app-pda/libimobiledevice` opened PR macaroni-os/kit-fixups#828 @ `9bca1cf`
+  (`libimobiledevice-autogen-1074-maya-xs`; one commit, `ai_ass`, mergeable clean); #1078
+  `app-misc/lirc` opened PR #825 @ `b591e40` (`lirc-autogen-1078-maya-xs`; one commit, `ai_ass`,
+  mergeable clean); #1096 `sys-apps/lm_sensors` PR #826 @ `efdd509` already recorded; #1105
+  `sys-apps/usb_modeswitch` opened PR #827 @ `f2f5eee` (`usb-modeswitch-autogen-1105-maya-xs`; one
+  commit, `ai_ass`, mergeable clean). Our duplicate claim comments on #1078 (8213395830) and #1105
+  (8214107701) deleted after observing sibling claims. Remaining unclaimed non-firmware child
+  observed: #1114 `sys-power/apcupsd` only. Next task: re-sweep feedback, then claim and process
+  #1114 serially, re-checking comments/assignees/PRs immediately before claiming because other agents
+  work the same list.
+- **2026-12-30 later:** #1106 (`sys-block/gparted`) claimed by this loop in `mark-contrib-1067`
+  (comment ID 8214136334) and converted; PR macaroni-os/kit-fixups#829 opened @ `0f0da9a`
+  (`gparted-autogen-1106-maya-xs`; one commit, 3 files: autogen base.yml +128, merge base.yml -1,
+  merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:gparted-autogen-1106-maya-xs`). Evidence captured: tree
+  `gparted-1.5.0.ebuild` (EAPI=7, Gentoo copyright comment, inherit gnome3, DESCRIPTION/HOMEPAGE,
+  SRC_URI mirror://sourceforge/${PN}/${P}.tar.gz, LICENSE GPL-2+ FDL-1.2+, SLOT 0, KEYWORDS *,
+  IUSE full tree list, COMMON_DEPEND conditional deps + glibmm/gtkmm/glib/parted/libsigc++,
+  RDEPEND COMMON_DEPEND + util-linux/e2fsprogs + optional deps, DEPEND COMMON_DEPEND + docbook/
+  gnome-doc-utils/intltool/gettext/pkgconfig, src_configure gnome3 flags, src_install gnome3 +
+  policykit/kde desktop/binary logic; no files payload; Manifest DIST gparted-1.5.0.tar.gz 5416965
+  B BLAKE2B `034fcbfd...` SHA512 `af32358b...`); GitHub tags GNOME/gparted latest GPARTED_1_8_1,
+  tree GPARTED_1_5_0; selector `<1.6` selects 1.5.0; SourceForge asset URL
+  https://downloads.sourceforge.net/project/gparted/gparted/gparted-1.5.0/gparted-1.5.0.tar.gz
+  HTTP 200 5416965 B SHA512 `af32358b...` tar root gparted-1.5.0; spec builtin-github tags match
+  GPARTED_[0-9]+_[0-9]+_[0-9]+ regex transform semver; selector `<1.6`; asset
+  gparted-{{ .Values.version }}.tar.gz URL downloads.sourceforge.net/project/gparted/gparted/
+  gparted-{{ .Values.version }}/gparted-{{ .Values.version }}.tar.gz; defaults simple.tmpl
+  files_dir pn category sys-block; vars license GPL-2+ FDL-1.2+/desc/homepage/inherit gnome3/iuse
+  full/rdepend/depend expanded/body src_configure/src_install; autogen-thin rc 0 selected 1.5.0,
+  artifact 90 lines, bash -n rc 0, no template residue, generated Manifest byte-identical tree
+  Manifest cmp rc 0, generated download SHA512 matches tree Manifest, no files payload. Baseline
+  build workarounds disclosed: package.use gtkmm/gtk+/cairo entries; profile enables gparted
+  filesystem flags; xfsdump dependency compile failure -> package.use sys-block/gparted -xfs; mesa
+  Python >=3.10 not found -> package.unmask =dev-lang/python-3.10.21 and install python3.10.21 rc 0
+  (QA unresolved soname libsqlite3.so disclosed); cargo-c rustc strsim futex abort -> retry cargo-c
+  alone rc 0; pangomm cairomm-1.0 missing -> install cairomm 1.14.5 slot 0 alongside cairomm 1.19.0
+  slot 1; cairomm 1.15.5-r1 downgrade cairo 1.16.0-r4 -> pangocairo cairo >=1.18.0 failure ->
+  restore cairomm 1.19.0 slot 1 and cairo 1.18.6; package.use x11-libs/cairo X/dev-cpp/cairomm X;
+  temporary package.mask cairomm 1.19.0 removed; librsvg rustc futex abort -> upgrade rust-bin
+  1.94.0->1.98.1/virtual/rust 1.94.0->1.98.1 rc 0 (QA writable/executable rlib sections disclosed);
+  retry librsvg still failed -> CARGO_BUILD_JOBS=1 retry rc 0 (5m 26s). Baseline final build rc 0
+  installed adwaita legacy/49, gtk+3.24.52, gtkmm-3.24.10-r1, gparted-1.5.0; installed 118 files,
+  4 docs; smoke gparted --version rc 1 no display Gtk warning and /sys/firmware/dmi/tables/
+  smbios_entry_point Permission denied/Can't read memory from /dev/mem; no Xvfb/xvfb-run; warnings
+  disclosed (Dialog_Rescue_Data.cc:222 deprecated gtk_show_uri, /bin/grep stray \ before -,
+  dependency warnings gtk+/gtkmm, no QA notices/unrecognized configure options, preserved-libs
+  libplist). Generated ebuild+Manifest deployed tree copy; ebuild manifest rc 0; generated Manifest
+  cmp deployed rc 0; generated build rc 0 fetched asset, Disabling deprecation warnings [ ok ],
+  elibtoolize patches, configured --enable-doc --enable-online-resize --disable-xhost-root
+  GKSUPROG=kdesu ac_cv_prog_have_scrollkeeper_update=no, compiled, installed gparted-1.5.0,
+  desktop/icons cache updates [ ok ]; installed same 118 files/docs and 4 docs; smoke same rc 1 no
+  display; warnings same gparted warning; cmp generated vs deployed and deployed vs installed
+  portage rc 0; cmp generated Manifest vs deployed rc 0; semantic diff disclosed (Autogen header
+  added while tree copyright retained; SRC_URI mirror://sourceforge/${PN}/${P}.tar.gz -> explicit
+  SourceForge URL arrow; COMMON_DEPEND dropped and expanded into RDEPEND/DEPEND; indentation/
+  trailing tab lines/blank lines/vim modeline template artifacts; EAPI/KEYWORDS/SLOT/LICENSE/IUSE/
+  src_configure/src_install preserved; Manifest byte-identical; no revision change); kit copy
+  restored porcelain clean; package.use restored original sys-libs/ncurses tinfo; package.unmask/
+  mask dirs removed; scratch removed; installed evidence retained gparted-1.5.0 and dependency
+  installs python3.10.21/cargo-c/cairomm 1.14.5/cairomm 1.19.0/cairo 1.18.6/rust-bin 1.98.1/
+  virtual/rust 1.98.1/librsvg/GTK stack. No review comments/reviews on #829 at capture time; PR
+  mergeable clean, one commit, files list verified, body starts `Closes:` with no attribution
+  trailer lines. Rebase queue check: upstream mark-unstable head `0b5cac99` unchanged; branch based
+  on `0b5cac99`; sibling PRs #743-#747, #754-#758, #760-#762, #764, #767, #770, #772, #774, #776,
+  #780, #782-#787, #788-#828 (including #824 lshw, #823 freeipmi, #822 flashrom, #825 lirc, #826
+  lm_sensors, #827 usb_modeswitch, #828 libimobiledevice) all open; no merged sibling after capture.
+  Remaining unclaimed non-firmware child observed: #1114 apcupsd. Next task: re-sweep feedback, then
+  claim and process #1114 serially, re-checking comments/assignees/PRs immediately before claiming
+  because other agents work the same list.
