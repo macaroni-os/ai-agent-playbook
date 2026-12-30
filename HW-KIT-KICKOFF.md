@@ -76,7 +76,9 @@ instead of autogening it (maintainer decision, §9).
 | **CLAIMED by another agent (no PR yet)** | `sys-firmware/intel-microcode` | #1129 | comment ID 8202891589 in `mark-contrib-1067-s2` |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6005-ucode` | #1142 | macaroni-os/kit-fixups#810 @ `4a4aabb` (`iwl6005-ucode-autogen-1142-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl7265-ucode` | #1146 | macaroni-os/kit-fixups#809 @ `aee6e99` (`iwl7265-ucode-autogen-1146-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1135–#1139, #1141, #1143–#1145) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6000-ucode` | #1141 | macaroni-os/kit-fixups#813 @ `b1ec4b3` (`iwl6000-ucode-autogen-1141-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6030-ucode` | #1143 | macaroni-os/kit-fixups#811 @ `51de6c5` (`iwl6030-ucode-autogen-1143-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1135–#1139, #1144–#1145) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1175,3 +1177,44 @@ comment when merged.
   files list verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep
   feedback, then process remaining unclaimed firmware children (#1135–#1139, #1141, #1143–#1145)
   under final-task maintained/consumer check.
+- **2026-12-29 later:** sibling claim observed: #1143 (`sys-firmware/iwl6030-ucode`) claimed in
+  `mark-contrib-1067-c` (comment ID 8203677138) and PR macaroni-os/kit-fixups#811 opened @ `51de6c5`
+  (`iwl6030-ucode-autogen-1143-maya-xs`; 3 files, one commit, `ai_ass`, mergeable clean); skipped
+  here to avoid duplicate work.
+- **2026-12-29 later:** #1141 (`sys-firmware/iwl6000-ucode`) claimed by this loop in
+  `mark-contrib-1067` (comment ID 8203898671) and converted; PR macaroni-os/kit-fixups#813 opened @
+  `b1ec4b3` (`iwl6000-ucode-autogen-1141-maya-xs`; one commit, 3 files: autogen base.yml +53,
+  merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:iwl6000-ucode-autogen-1141-maya-xs`). Evidence captured:
+  tree `iwl6000-ucode-9.221.4.1.ebuild` (no EAPI line/Portage default EAPI 0, Gentoo copyright +
+  CVS `$Header` provenance comments, MY_PN=iwlwifi-6000-ucode, DESCRIPTION/HOMEPAGE, SRC_URI
+  http://linuxwireless.org/attachments/en/users/Drivers/iwlwifi/${MY_PN}-${PV}.tgz, LICENSE ipw3945,
+  SLOT 0, KEYWORDS amd64 x86, IUSE empty, S WORKDIR/MY_PN-PV, src_compile :;, src_install insinto
+  /lib/firmware + doins "${S}/iwlwifi-6000-4.ucode" || die + dodoc README* || die "dodoc failed",
+  no files payload; Manifest DIST iwlwifi-6000-ucode-9.221.4.1.tgz 216806 SHA512 `18b0638e...`
+  only, no BLAKE2B); upstream source URL HTTP 301->HTTPS then HTTPS 404; homepage HTTP 301->HTTPS
+  then 404; Macaroni distfiles mirror URL HTTP 200 216806 B SHA512 `18b0638e...` tar root
+  `iwlwifi-6000-ucode-9.221.4.1/` with README/iwlwifi-6000-4.ucode/LICENSE; consumer grep across
+  all kits for sys-firmware/iwl6000-ucode / iwl6000-ucode matches only own ebuild/Manifest, no
+  RDEPEND/DEPEND consumer reference in any kit; upstream source dead but exact distfile served by
+  Macaroni mirror so autogen conversion taken rather than drop proposal; spec builtin-noop pinned
+  versions 9.221.4.1, asset name template iwlwifi-6000-ucode-{{ .Values.version }}.tgz URL Macaroni
+  mirror, vars license ipw3945/desc/homepage/s WORKDIR/iwlwifi-6000-ucode-{{ .Values.version }}/
+  body src_compile :; + src_install; autogen-thin rc 0 selected version 9.221.4.1, artifact 23 lines,
+  bash -n rc 0, no template residue; generated Manifest adds BLAKE2B digest while preserving SHA512/
+  size (tree Manifest lacked BLAKE2B disclosed); generated Manifest byte-identical to deployed
+  Manifest; generated download SHA512 matches tree Manifest; baseline tree build rc 0 (staged mirror
+  asset; no dependency install; installed iwl6000-ucode-9.221.4.1; installed firmware iwlwifi-6000-4.ucode
+  454608 B + docs README.bz2; smoke test -s firmware rc 0; prebuilt data-only package no executable
+  smoke disclosed; no warnings/QA notices; preserved-libs notice libplist disclosed); generated
+  ebuild+Manifest deployed and `ebuild manifest` rc 0; generated build rc 0 fetched asset, unpacked
+  root iwlwifi-6000-ucode-9.221.4.1, installed same firmware/docs; smoke same; `cmp` generated output
+  vs deployed and deployed vs installed portage rc 0; `cmp` generated Manifest vs deployed rc 0;
+  semantic diff disclosed (EAPI default 0->7, KEYWORDS amd64 x86->`*`, SRC_URI upstream dead
+  http->Macaroni mirror https explicit asset name, S explicit, MY_PN var removed, dropped Gentoo
+  copyright/$Header provenance comments, IUSE empty omitted, SLOT 0/LICENSE/src_compile/src_install
+  preserved, Manifest BLAKE2B added); kit copy restored porcelain clean (tree ebuild + Manifest),
+  scratch removed. No review comments/reviews on #813 at capture time; PR mergeable clean, one commit,
+  files list verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep
+  feedback, then process remaining unclaimed firmware children (#1135–#1139, #1144–#1145) under
+  final-task maintained/consumer check.
