@@ -1686,3 +1686,8 @@ comment when merged.
   (comment ID 8214951486, no PR yet). Skipped to avoid duplicate work. No unclaimed non-firmware
   children remain; all firmware children claimed/handled. Next task: re-sweep feedback and wait for
   sibling PRs/review; no unclaimed child to claim.
+- **2026-12-30 later:** feedback re-sweep after PR #829: PRs #822/#823/#824/#829 all open,
+  mergeable clean, one commit, `ai_ass`; no review comments/reviews on any; issue comments on
+  #1092/#1097/#1106/#1108 only claim comments; no epic comment posted because PRs remain open.
+  No unclaimed non-firmware children remain; #1114 claimed by sibling s2. Next task: wait for
+  sibling PRs/review; no unclaimed child to claim.
