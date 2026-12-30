@@ -90,7 +90,7 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-libs/freeipmi` | #1108 | macaroni-os/kit-fixups#823 @ `f6e6f7f` (`freeipmi-autogen-1108-maya-xs`; 8 files incl. flat `autogen.kit.d/freeipmi/` 5-file payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lshw` | #1097 | macaroni-os/kit-fixups#824 @ `7b9db79` (`lshw-autogen-1097-maya-xs`; 6 files incl. flat `autogen.kit.d/lshw/` 3-file payload, one commit, `ai_ass`) |
 | **CLAIMED by another agent (no PR yet)** | `app-misc/lirc` | #1078 | comment ID 8212445731 in `mark-contrib-1067-c`; our duplicate claim comment ID 8213395830 deleted |
-| **CLAIMED by another agent (no PR yet)** | `sys-apps/lm_sensors` | #1096 | comment ID 8212569782 in `mark-contrib-1067-s2` |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lm_sensors` | #1096 | macaroni-os/kit-fixups#826 @ `efdd509` (`lm_sensors-autogen-1096-maya-xs`; 14 files incl. flat `autogen.kit.d/lm_sensors/` 11-file payload, one commit, `ai_ass`) |
 | OPEN — unclaimed | remaining non-firmware children (#1105, #1106, #1114) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
@@ -1550,6 +1550,59 @@ comment when merged.
   literal /usr in src_install, RDEPEND/DEPEND trailing tab lines generated template artifact, copyright
   comment dropped, Manifest byte-identical); kit copy restored porcelain clean (tree ebuild + Manifest +
   files payload), scratch removed. No review comments/reviews on #824 at capture time; PR mergeable clean,
+  one commit, files list verified, body starts `Closes:` with no attribution trailer lines. Remaining
+  unclaimed non-firmware children observed: #1074 libimobiledevice being processed by another agent (user
+  report), #1105 usb_modeswitch, #1106 gparted, #1114 apcupsd. Next task: re-sweep feedback, then claim
+  and process one remaining unclaimed child serially, re-checking comments/assignees/PRs immediately before
+  claiming because other agents work the same list.
+- **2026-12-30 later:** #1096 (`sys-apps/lm_sensors`) claimed by this loop in `mark-contrib-1067-s2`
+  (comment ID 8212569782) and converted; PR macaroni-os/kit-fixups#826 opened @ `efdd509`
+  (`lm_sensors-autogen-1096-maya-xs`; one commit, 14 files: autogen base.yml +244, merge base.yml -1,
+  merge base_autogen.yml +1, flat `autogen.kit.d/lm_sensors/` 11-file payload; `ai_ass`; fork head label
+  accepted as `org-tekeli-borisp:lm_sensors-autogen-1096-maya-xs`). Evidence captured: tree
+  `lm_sensors-3.6.0.ebuild` (EAPI 7, inherit linux-info systemd toolchain-funcs multilib-minimal,
+  DESCRIPTION Hardware Monitoring user-space utilities, HOMEPAGE hwmon wiki + GitHub, SRC_URI GitHub API
+  tarball refs/tags/V3-6-0 -> lm_sensors-3.6.0.tar.gz, LICENSE GPL-2+ LGPL-2.1, SLOT 0/5.0.0, KEYWORDS *,
+  IUSE contrib sensord static-libs, COMMON_DEPS sensord? rrdtool virtual/logger, RDEPEND COMMON_DEPS
+  dev-lang/perl !<sys-apps/openrc-0.36, DEPEND COMMON_DEPS bison flex, CONFIG_CHECK ~HWMON ~I2C_CHARDEV
+  ~I2C, WARNING_HWMON/I2C_CHARDEV/I2C, PATCHES 3.5.0-sensors-detect-gentoo.patch +
+  3.6.0-no-which.patch, DOCS CHANGES/CONTRIBUTORS/INSTALL/README + doc/{donations,fancontrol.txt,
+  fan-divisors,libsensors-API.txt,progs,temperature-sensors,vid}, custom src_unpack unpack/mv
+  lm-sensors-lm-sensors-* to S, src_prepare, multilib functions, pkg_postinst; 221 lines); Manifest DIST
+  lm_sensors-3.6.0.tar.gz 273250 B BLAKE2B `8189a82c...` SHA512 `8b64f723...`; tree files payload 11
+  files (fancontrol.confd 669, fancontrol.initd 604, fancontrol.service-r1 147,
+  lm_sensors-3.4.0-sensors-detect-gentoo.patch 12442, lm_sensors-3.5.0-sensors-detect-gentoo.patch 12594,
+  lm_sensors-3.6.0-no-which.patch 594, lm_sensors.confd 103, lm_sensors.initd 335, sensord.confd 696,
+  sensord.initd 575, sensord.service-r1 156) copied to autogen.kit.d/lm_sensors/ and cmp tree files rc 0;
+  consumer usage grep across kits matches mesa/sysstat/htop/ksystemstats/libksysguard/lxqt-panel/net-snmp/
+  xfce4-sensors-plugin RDEPEND references; package needed by consumers; only core-hw-kit serves it;
+  upstream tags latest V3-6-2 sha `5c3ba50f...`, V3-6-1 sha `54efada0...`, V3-6-0 sha `1667b850...`,
+  releases empty, tags include RC and older V2/V3 tags; selector match `^V[0-9]+-[0-9]+-[0-9]+$` excludes
+  RC tags and regex transform under defaults `^V([0-9]+)-([0-9]+)-([0-9]+)$` -> `${1}.${2}.${3}` selects
+  latest V3-6-2 -> 3.6.2; patch strategy: 3.5.0-sensors-detect-gentoo.patch dry-run rc 0 on 3.6.2 and
+  installed sensors-detect contains gentoo_get_protected_file/no_gentoo_config_protect markers, while
+  3.6.0-no-which.patch is already upstream in 3.6.2 (Makefile uses command -v) and omitted from PATCHES;
+  unused tree payload patches kept; autogen-thin rc 0 selected version 3.6.2, generated ebuild 225 lines /
+  6344 B, bash -n rc 0, no template residue, SRC_URI GitHub API tag V3-6-2 -> lm_sensors-3.6.2-5c3ba50.tar.gz,
+  generated Manifest 317 B, download 292333 B SHA512/BLAKE2B match Manifest, generated Manifest cmp
+  deployed tree Manifest rc 0; baseline tree build rc 0 on kernel 6.1.194 installed lm_sensors-3.6.0,
+  soft CONFIG_I2C_CHARDEV warning disclosed (CONFIG_I2C=y, CONFIG_HWMON=y, CONFIG_I2C_CHARDEV not set),
+  installed sensors/sensors-conf-convert/sensors-detect/fancontrol/pwmconfig/isaset/isadump/
+  libsensors.so.5.0.0/docs/man/systemd units/init scripts/confd, baseline CONTENTS 63 entries; generated
+  lm_sensors-3.6.2 build rc 0 on kernel 6.1.194 installed same core files plus 3.6.2 zsh completions,
+  generated CONTENTS 67 entries, same soft warning; smoke sensors -v rc 0 reports 3.6.2, sensors -h rc 0,
+  sensors-detect --stat rc 0 (204 I2C chips known, 32 I2C addresses probed), sensors -n rc 0, ldd
+  libsensors rc 0, patch markers confirmed; cmp generated ebuild vs installed portage ebuild rc 0, deployed
+  tree ebuild vs generated rc 0, deployed Manifest vs generated rc 0, payload cmp tree files rc 0;
+  baseline/generated CONTENTS diff disclosed (63 vs 67 entries, upstream 3.6.2 doc changes and zsh
+  completions expected from version bump); prerequisites perl 5.32.0/bison 3.4.1/flex 2.6.4-r1 installed,
+  rrdtool not installed, default USE excludes sensord/contrib/static-libs; semantic diff disclosed (version
+  3.6.0->3.6.2, SRC_URI tag/asset change, PATCHES 3.5.0+3.6.0-no-which -> only 3.5.0, DOCS expanded,
+  COMMON_DEPS renamed CDEPEND, custom src_unpack replaced template post_src_unpack, EAPI quoting/header/vim
+  changes, inherit/deps/iuse/keywords/license/slot/config checks/body preserved, Manifest asset changed);
+  kit copy restored porcelain clean, scratch removed, lm_sensors unmerged after evidence capture. Feedback
+  sweep after PR #826: 78 open org-tekeli-borisp kit-fixups PRs, no issue comments/review comments/reviews
+  on any; epic #1067 comments 0; no epic comment posted because PRs remain open; PR #826 mergeable clean,
   one commit, files list verified, body starts `Closes:` with no attribution trailer lines. Remaining
   unclaimed non-firmware children observed: #1074 libimobiledevice being processed by another agent (user
   report), #1105 usb_modeswitch, #1106 gparted, #1114 apcupsd. Next task: re-sweep feedback, then claim
