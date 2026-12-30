@@ -78,7 +78,9 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl7265-ucode` | #1146 | macaroni-os/kit-fixups#809 @ `aee6e99` (`iwl7265-ucode-autogen-1146-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6000-ucode` | #1141 | macaroni-os/kit-fixups#813 @ `b1ec4b3` (`iwl6000-ucode-autogen-1141-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6030-ucode` | #1143 | macaroni-os/kit-fixups#811 @ `51de6c5` (`iwl6030-ucode-autogen-1143-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1135, #1136, #1138, #1139, #1144, #1145) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6050-ucode` | #1144 | macaroni-os/kit-fixups#816 @ `79e1486` (`iwl6050-ucode-autogen-1144-maya-xs`; 3 files, one commit, `ai_ass`) |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl3945-ucode` | #1137 | macaroni-os/kit-fixups#814 @ `38014aa` (`iwl3945-ucode-autogen-1137-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1135, #1136, #1138, #1139, #1145) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1266,3 +1268,45 @@ comment when merged.
   #1137 claimed in `mark-contrib-1067-c` (comment ID 8203923342), #1143 claimed in
   `mark-contrib-1067-c` (comment ID 8203677138), #1141 claimed in `mark-contrib-1067` and PR #813
   opened @ `b1ec4b3`.
+- **2026-12-30 later:** sibling claim observed: #1137 (`sys-firmware/iwl3945-ucode`) claimed in
+  `mark-contrib-1067-c` (comment ID 8203923342) and PR macaroni-os/kit-fixups#814 opened @ `38014aa`
+  (`iwl3945-ucode-autogen-1137-maya-xs`; 3 files, one commit, `ai_ass`, mergeable clean); skipped
+  here to avoid duplicate work.
+- **2026-12-30 later:** #1144 (`sys-firmware/iwl6050-ucode`) claimed by this loop in
+  `mark-contrib-1067` (comment ID 8204230171) and converted; PR macaroni-os/kit-fixups#816 opened @
+  `79e1486` (`iwl6050-ucode-autogen-1144-maya-xs`; one commit, 3 files: autogen base.yml +62,
+  merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:iwl6050-ucode-autogen-1144-maya-xs`). Evidence captured:
+  tree `iwl6050-ucode-41.28.5.1.ebuild` (EAPI=0, Gentoo copyright comment, inherit linux-info,
+  MY_PN=iwlwifi-6050-ucode, DESCRIPTION/HOMEPAGE, SRC_URI http://intellinuxwireless.org/iwlwifi/
+  downloads/${MY_PN}-${PV}.tgz, LICENSE ipw3945, SLOT 0, KEYWORDS amd64 x86, IUSE empty, S WORKDIR/
+  MY_PN-PV, src_compile :;, src_install insinto /lib/firmware + doins iwlwifi-6050-5.ucode || die +
+  dodoc README* || die "dodoc failed" + kernel_is lt 2 6 37 ewarn messages, no files payload; Manifest
+  DIST iwlwifi-6050-ucode-41.28.5.1.tgz 223378 BLAKE2B `091e97f8...` SHA512 `16b618ef...`); upstream
+  source URL HTTP 301->Intel redirector (404Redirector.aspx) -> wireless wiki -> 404; homepage HTTP
+  301->Intel redirector -> wireless wiki ?p=iwlwifi -> 404; Macaroni distfiles mirror URL HTTP 200
+  223378 B SHA512 `16b618ef...` tar root `iwlwifi-6050-ucode-41.28.5.1/` with README/iwlwifi-6050-5.ucode/
+  LICENSE; consumer grep across all kits for sys-firmware/iwl6050-ucode / iwl6050-ucode matches only
+  own ebuild/Manifest, no RDEPEND/DEPEND consumer reference in any kit; upstream source dead but exact
+  distfile served by Macaroni mirror so autogen conversion taken rather than drop proposal; spec
+  builtin-noop pinned versions 41.28.5.1, asset name template iwlwifi-6050-ucode-{{ .Values.version }}.tgz
+  URL Macaroni mirror, vars license ipw3945/desc/homepage/inherit linux-info/s WORKDIR/
+  iwlwifi-6050-ucode-{{ .Values.version }}/body src_compile :; + src_install + kernel_is ewarn;
+  autogen-thin rc 0 selected version 41.28.5.1, artifact 31 lines, bash -n rc 0, no template residue;
+  generated Manifest byte-identical to tree Manifest (both BLAKE2B/SHA512/size); generated download
+  SHA512 matches tree Manifest; baseline tree build rc 0 (staged mirror asset; linux-info found kernel
+  source /usr/src/linux and kernel version 6.1.194; no dependency install; installed iwl6050-ucode-
+  41.28.5.1; installed firmware iwlwifi-6050-5.ucode 469780 B + docs README.bz2; smoke test -s firmware
+  rc 0; prebuilt data-only package no executable smoke disclosed; no warnings/QA notices; preserved-libs
+  notice libplist disclosed); generated ebuild+Manifest deployed and `ebuild manifest` rc 0; generated
+  build rc 0 fetched asset, linux-info found kernel source 6.1.194, unpacked root iwlwifi-6050-ucode-
+  41.28.5.1, installed same firmware/docs; smoke same; `cmp` generated output vs deployed and deployed
+  vs installed portage rc 0; `cmp` generated Manifest vs deployed rc 0; semantic diff disclosed (EAPI
+  0->7, KEYWORDS amd64 x86->`*`, SRC_URI upstream dead http->Macaroni mirror https explicit asset name,
+  S explicit, MY_PN var removed, dropped Gentoo copyright comment, IUSE empty omitted, inherit
+  linux-info preserved, SLOT 0/LICENSE/src_compile/src_install/kernel_is ewarn preserved, Manifest
+  byte-identical); kit copy restored porcelain clean (tree ebuild + Manifest), scratch removed. No
+  review comments/reviews on #816 at capture time; PR mergeable clean, one commit, files list verified,
+  body starts `Closes:` with no attribution trailer lines. Next task: re-sweep feedback, then process
+  remaining unclaimed firmware children (#1135, #1136, #1138, #1139, #1145) under final-task
+  maintained/consumer check.
