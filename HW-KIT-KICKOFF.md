@@ -1738,4 +1738,8 @@ comment when merged.
   only claim comment ID 8214951486; epic #1067 comments empty; no epic comment posted because PRs
   remain open. All 84 children have claim comments and open PRs or merged PRs; no unclaimed child
   without an existing PR remains; #1074 has claim comment ID 8218566738 in `mark-contrib-1067-ours`
-  and PR #828 open. Next task: wait for sibling PRs/review; no unclaimed child to claim.
+  and PR #828 open. Feedback sweep across open PRs: no core-hw-kit PR has review comments/reviews;
+  other-loop PRs #734 (reviews=1/comments=1) and #402 (reviews=2/comments=3) have review activity.
+  Board pushed to `playbook/core-hw-kit-1067` @ `55fbc6c`; PR macaroni-os/ai-agent-playbook#41 open
+  head `55fbc6c`, mergeable unknown at capture. Next task: wait for sibling PRs/review; no unclaimed
+  child to claim.
