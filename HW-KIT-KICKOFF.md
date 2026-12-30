@@ -83,7 +83,9 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl5000-ucode` | #1139 | macaroni-os/kit-fixups#817 @ `d296f6e` (`iwl5000-ucode-autogen-1139-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl4965-ucode` | #1138 | macaroni-os/kit-fixups#815 @ `654362e` (`iwl4965-ucode-autogen-1138-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl3160-7260-bt-ucode` | #1135 | macaroni-os/kit-fixups#818 @ `5de5a60` (`iwl3160-7260-bt-ucode-autogen-1135-maya-xs`; 3 files, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1136, #1145) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl3160-ucode` | #1136 | macaroni-os/kit-fixups#819 @ `fe5fbff` (`iwl3160-ucode-autogen-1136-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
+| **CLAIMED by another agent (no PR yet)** | `sys-firmware/iwl7260-ucode` | #1145 | comment ID 8205036014 in `mark-contrib-1067-c` |
+| OPEN — unclaimed | none (all firmware children claimed) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1401,3 +1403,12 @@ comment when merged.
   review comments/reviews on #817 at capture time; PR mergeable clean, one commit, files list verified,
   body starts `Closes:` with no attribution trailer lines. Next task: re-sweep feedback, then process
   remaining unclaimed firmware children (#1135, #1136, #1145) under final-task maintained/consumer check.
+- **2026-12-30 later:** sibling claims observed for remaining firmware children: #1136
+  (`sys-firmware/iwl3160-ucode`) claimed in `mark-contrib-1067-c` (comment ID 8204504690) and PR
+  macaroni-os/kit-fixups#819 opened @ `fe5fbff` (`iwl3160-ucode-autogen-1136-maya-xs`; 3 files, one
+  commit, `ai_ass`, mergeable clean); #1145 (`sys-firmware/iwl7260-ucode`) claimed in
+  `mark-contrib-1067-c` (comment ID 8205036014, no PR yet). This loop posted a duplicate claim comment
+  on #1136 (comment ID 8205102067) after the sibling claim and skipped #1136/#1145 to avoid duplicate
+  work. All firmware children #1119–#1152 now have claim comments; no unclaimed firmware children
+  remain. Next task: re-sweep feedback across open PRs and epic #1067 comments; no epic comment posted
+  because PRs remain open.
