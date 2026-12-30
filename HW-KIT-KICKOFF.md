@@ -73,12 +73,12 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl2000-ucode` | #1134 | macaroni-os/kit-fixups#806 @ `61dfabc` (`iwl2000-ucode-autogen-1134-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl5150-ucode` | #1140 | macaroni-os/kit-fixups#808 @ `18bc5ff` (`iwl5150-ucode-autogen-1140-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl8000-ucode` | #1147 | macaroni-os/kit-fixups#807 @ `5524b26` (`iwl8000-ucode-autogen-1147-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
-| **CLAIMED by another agent (no PR yet)** | `sys-firmware/intel-microcode` | #1129 | comment ID 8202891589 in `mark-contrib-1067-s2` |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/intel-microcode` | #1129 | macaroni-os/kit-fixups#812 @ `7a3401f` (`intel-microcode-autogen-1129-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6005-ucode` | #1142 | macaroni-os/kit-fixups#810 @ `4a4aabb` (`iwl6005-ucode-autogen-1142-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl7265-ucode` | #1146 | macaroni-os/kit-fixups#809 @ `aee6e99` (`iwl7265-ucode-autogen-1146-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6000-ucode` | #1141 | macaroni-os/kit-fixups#813 @ `b1ec4b3` (`iwl6000-ucode-autogen-1141-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl6030-ucode` | #1143 | macaroni-os/kit-fixups#811 @ `51de6c5` (`iwl6030-ucode-autogen-1143-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining unclaimed firmware children (#1135–#1139, #1144–#1145) | — | — |
+| OPEN — unclaimed | remaining unclaimed firmware children (#1135, #1136, #1138, #1139, #1144, #1145) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1218,3 +1218,51 @@ comment when merged.
   files list verified, body starts `Closes:` with no attribution trailer lines. Next task: re-sweep
   feedback, then process remaining unclaimed firmware children (#1135–#1139, #1144–#1145) under
   final-task maintained/consumer check.
+- **2026-12-30 later:** #1129 (`sys-firmware/intel-microcode`) claimed by this loop in
+  `mark-contrib-1067-s2` (comment ID 8202891589) and converted; PR macaroni-os/kit-fixups#812 opened
+  @ `7a3401f` (`intel-microcode-autogen-1129-maya-xs`; one commit, 3 files: autogen base.yml +117,
+  merge base.yml -1, merge base_autogen.yml +1; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:intel-microcode-autogen-1129-maya-xs`). Evidence captured:
+  tree `intel-microcode-20250211_p20240526.ebuild` and `intel-microcode-20250512_p20240526.ebuild`
+  (EAPI 7, inherit linux-info toolchain-funcs, COLLECTION_SNAPSHOT="${PV##*_p}", SRC_URI collection
+  tar.xz !vanilla + GitHub API tarball, LICENSE intel-ucode, SLOT 0, KEYWORDS -* amd64 x86, IUSE
+  +split-ucode +vanilla, BDEPEND sys-apps/iucode_tool, RDEPEND !<sys-apps/microcode-ctl-1.17-r2 and
+  >=app-admin/ego-2.5.0.4, RESTRICT binchecks strip, no files payload); upstream Intel GitHub repo
+  publishes monthly microcode tags/releases; latest tag/release microcode-20261110 (release ID
+  440649762, tag commit d71fe4e2f0f70a49ebbac7f2c7e915f181361974, tarball URL
+  https://api.github.com/repos/intel/Intel-Linux-Processor-Microcode-Data-Files/tarball/microcode-20261110,
+  assets 0); consumer grep across all kits for sys-firmware/intel-microcode / intel-microcode matches
+  only own ebuild SRC_URI/body, no RDEPEND/DEPEND consumer reference in any kit, no profiles/metadata
+  references, no other kit serves package; downloaded latest tarball microcode-20261110.tar.gz
+  19095595 B SHA512 a206b614... matches generated Manifest, root
+  intel-Intel-Linux-Processor-Microcode-Data-Files-d71fe4e/; tree asset microcode-20250512.tar.gz
+  14984705 B SHA512 ac713ae9... matches tree Manifest; collection intel-microcode-collection-20240526.tar.xz
+  14673584 B SHA512 4227c68b... matches both manifests, root intel-microcode-collection-20240526/;
+  spec cluster intel_microcode builtin-github query tags match ^microcode-[0-9]{8}$ transform
+  ^microcode-(.*)$ -> ${1}_p20240526; assets GitHub tarball first + collection tar.xz !vanilla;
+  vars collection_snapshot 20240526, desc/license/inherit/iuse/bdepend/rdepend/restrict/keywords/body
+  preserve tree phases/deps; autogen-thin rc 0 selected version 20261110_p20240526, generated ebuild
+  3298 B/97 lines, bash -n rc 0, no template residue, SRC_URI GitHub tarball first then !vanilla
+  collection, template post_src_unpack moves GitHub root to ${S}, generated Manifest matches downloaded
+  assets; baseline tree 20250512_p20240526 vanilla build rc 0 on prepared kernel 6.1.194, installed
+  sys-firmware/intel-microcode-20250512_p20240526, USE split-ucode vanilla, 161 files under
+  /lib/firmware/intel-ucode, docs releasenote.md.bz2; baseline non-vanilla rc 1 at install phase
+  iucode_tool microcode 304/001 invalid microcode data from old collection 20240526 (baseline behavior,
+  disclosed); generated 20261110_p20240526 vanilla build rc 0 on kernel 6.1.194, installed
+  sys-firmware/intel-microcode-20261110_p20240526, USE split-ucode vanilla, 170 files under
+  /lib/firmware/intel-ucode, docs releasenote.md.bz2, iucode_tool --list full-list rc 0 (417 lines),
+  /usr/bin/ego boot microcode rc 0, cmp installed portage ebuild vs generated rc 0, deployed tree
+  ebuild vs generated rc 0, deployed Manifest vs generated rc 0; generated non-vanilla rc 1 at install
+  phase iucode_tool microcode 311/001 invalid microcode data from same old collection asset, latest
+  Gentoo collection listing still tops out at 20240526, default vanilla build succeeds; semantic diff
+  disclosed (HOMEPAGE drops dead inertiawar URL and keeps GitHub repo, SRC_URI order changes GitHub
+  tarball first, COLLECTION_SNAPSHOT="${PV##*_p}" becomes literal 20240526 in body, custom src_unpack
+  becomes template post_src_unpack, comments omitted, phases/deps/inherit/iuse/keywords/license/restrict
+  preserved); sys-apps/iucode_tool-2.3.1 installed for BDEPEND, app-admin/ego-2.8.8_pre20240817-r1
+  already installed; kit copy restored porcelain clean, scratch removed. No review comments/reviews on
+  #812 at capture time; PR mergeable clean, one commit, files list verified, body starts `Closes:` with
+  no attribution trailer lines. Next task: re-sweep feedback, then process remaining unclaimed firmware
+  children (#1135, #1136, #1138, #1139, #1144, #1145) under final-task maintained/consumer check;
+  #1137 claimed in `mark-contrib-1067-c` (comment ID 8203923342), #1143 claimed in
+  `mark-contrib-1067-c` (comment ID 8203677138), #1141 claimed in `mark-contrib-1067` and PR #813
+  opened @ `b1ec4b3`.
