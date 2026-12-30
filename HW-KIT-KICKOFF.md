@@ -85,7 +85,9 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl3160-7260-bt-ucode` | #1135 | macaroni-os/kit-fixups#818 @ `5de5a60` (`iwl3160-7260-bt-ucode-autogen-1135-maya-xs`; 3 files, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-firmware/iwl3160-ucode` | #1136 | macaroni-os/kit-fixups#819 @ `fe5fbff` (`iwl3160-ucode-autogen-1136-maya-xs`; handled by another agent in `mark-contrib-1067-c`; 3 files, one commit, `ai_ass`) |
 | **CLAIMED by another agent (no PR yet)** | `sys-firmware/iwl7260-ucode` | #1145 | comment ID 8205036014 in `mark-contrib-1067-c` |
-| OPEN — unclaimed | none (all firmware children claimed) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/flashrom` | #1092 | macaroni-os/kit-fixups#822 @ `46a1f05` (`flashrom-autogen-1092-maya-xs`; 6 files incl. flat `autogen.kit.d/flashrom/` 3-file payload, one commit, `ai_ass`) |
+| **CLAIMED by another agent (no PR yet)** | `app-pda/libimobiledevice` | #1074 | user reported being processed by another agent |
+| OPEN — unclaimed | remaining non-firmware children (#1078, #1096, #1097, #1105, #1106, #1108, #1114) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1412,3 +1414,45 @@ comment when merged.
   work. All firmware children #1119–#1152 now have claim comments; no unclaimed firmware children
   remain. Next task: re-sweep feedback across open PRs and epic #1067 comments; no epic comment posted
   because PRs remain open.
+- **2026-12-30 later:** #1092 (`sys-apps/flashrom`) claimed by this loop in `mark-contrib-1067`
+  (comment ID 8212305882) and converted; PR macaroni-os/kit-fixups#822 opened @ `46a1f05`
+  (`flashrom-autogen-1092-maya-xs`; one commit, 6 files: autogen base.yml +134, merge base.yml -1,
+  merge base_autogen.yml +1, flat `autogen.kit.d/flashrom/` 3-file payload; `ai_ass`; fork head label
+  accepted as `org-tekeli-borisp:macaronios-kit-fixups:flashrom-autogen-1092-maya-xs`). Evidence
+  captured: tree `flashrom-1.2-r4.ebuild` (EAPI=7, inherit meson, MY_P=${PN}-v${PV}, SRC_URI
+  https://download.flashrom.org/releases/${MY_P}.tar.bz2, DESCRIPTION/HOMEPAGE, LICENSE GPL-2, SLOT 0,
+  KEYWORDS *, IUSE programmer list + +internal-dmi tools, conditional RDEPEND + dmidecode blocker,
+  DEPEND ${RDEPEND} sys-apps/diffutils, DOCS README/Documentation/, PATCHES 3 patches, S
+  WORKDIR/MY_P, src_configure meson flags, src_install meson_src_install + tools dosbin; files payload
+  3 patches; Manifest DIST flashrom-v1.2.tar.bz2 366995 SHA512 `8e01395a...` only, no BLAKE2B);
+  upstream GitHub tags include v1.2/v1.2.1/v1.2.1-rc1/v1.3/v1.8/v2.0-rc1; github.match digits-only
+  regex excludes rc tags, selector '<1.2.1' selects v1.2, package revision 4 preserves tree 1.2-r4;
+  official asset URL HTTP 200 366995 B SHA512 `8e01395a...` tar root flashrom-v1.2; GitHub archive tag
+  URL 302 to codeload; spec builtin-github tags with simple.tmpl, asset name flashrom-v{{ .Values.pv }}.tar.bz2
+  URL download.flashrom.org/releases/flashrom-v{{ .Values.pv }}.tar.bz2, vars license GPL-2/desc/
+  homepage/inherit meson/full IUSE/conditional RDEPEND/depend RDEPEND+diffutils/docs README/Documentation/
+  patches 3/s WORKDIR/flashrom-v{{ .Values.pv }}/body src_configure+src_install; autogen-thin rc 0
+  selected version 1.2 + append revision 4, artifact 105 lines, bash -n rc 0, no template residue;
+  generated Manifest adds BLAKE2B digest while preserving SHA512/size (tree Manifest lacked BLAKE2B
+  disclosed); generated Manifest byte-identical to deployed Manifest; generated download SHA512 matches
+  tree Manifest; generated staging files payload 3 patches byte-identical to copied payload; baseline
+  tree build first failed virtual/libusb:0 missing (pickit2-spi dependency), reran with USE=-pickit2-spi
+  rc 0 (staged asset; dependency dev-embedded/libftdi-1.5-r4::dev-kit installed during baseline build;
+  installed flashrom-1.2-r4; installed 10 files/docs; smoke flashrom --version rc 0; warnings disclosed:
+  libftdi CMake/SWIG warnings, meson warnings, ich_descriptors_tool sign-compare warnings; preserved-libs
+  notice libplist disclosed); generated ebuild+Manifest+files payload deployed and `ebuild manifest`
+  rc 0; generated build USE=-pickit2-spi rc 0 fetched asset, applied 3 patches, meson configured
+  pickit2_spi=false, compiled 154 targets, installed same 10 files/docs; smoke flashrom --version rc 0;
+  warnings same meson/ich_descriptors_tool warnings; `cmp` generated output vs deployed and deployed vs
+  installed portage rc 0; `cmp` generated Manifest vs deployed rc 0; semantic diff disclosed (revision 4
+  preserved, SRC_URI explicit asset name, S explicit flashrom-v1.2, MY_P var removed, dropped meson
+  options comment, EAPI 7/inherit meson/LICENSE/SLOT/KEYWORDS/PATCHES/DOCS/IUSE/RDEPEND/DEPEND/
+  src_configure/src_install preserved, RDEPEND/DEPEND trailing tab lines generated template artifact,
+  Manifest BLAKE2B added); kit copy restored porcelain clean (tree ebuild + Manifest + files payload),
+  scratch removed. No review comments/reviews on #822 at capture time; PR mergeable clean, one commit,
+  files list verified, body starts `Closes:` with no attribution trailer lines. Remaining unclaimed
+  non-firmware children observed: #1074 libimobiledevice being processed by another agent (user report),
+  #1078 lirc, #1096 lm_sensors, #1097 lshw, #1105 usb_modeswitch, #1106 gparted, #1108 freeipmi,
+  #1114 apcupsd. Next task: re-sweep feedback, then claim and process one remaining unclaimed child
+  serially, re-checking comments/assignees/PRs immediately before claiming because other agents work
+  the same list.
