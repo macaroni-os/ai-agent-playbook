@@ -93,8 +93,8 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lm_sensors` | #1096 | macaroni-os/kit-fixups#826 @ `efdd509` (`lm_sensors-autogen-1096-maya-xs`; 14 files incl. flat `autogen.kit.d/lm_sensors/` 11-file payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/usb_modeswitch` | #1105 | macaroni-os/kit-fixups#827 @ `f2f5eee` (`usb-modeswitch-autogen-1105-maya-xs`; handled by another agent in `mark-contrib-1067-c`; one commit, `ai_ass`; our duplicate claim comment ID 8214107701 deleted) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-block/gparted` | #1106 | macaroni-os/kit-fixups#829 @ `0f0da9a` (`gparted-autogen-1106-maya-xs`; 3 files, one commit, `ai_ass`) |
-| **CLAIMED by another agent (no PR yet)** | `sys-power/apcupsd` | #1114 | comment ID 8214951486 in `mark-contrib-1067-s2` |
-| OPEN — unclaimed | no unclaimed non-firmware children remain (all claimed/handled; firmware children all claimed/handled) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-power/apcupsd` | #1114 | macaroni-os/kit-fixups#830 @ `942be1b` (`apcupsd-autogen-1114-maya-xs`; 10 files incl. `autogen.kit.d/apcupsd/` 7-file payload, one commit, `ai_ass`; claim comment ID 8214951486 in `mark-contrib-1067-s2`) |
+| OPEN — unclaimed | no unclaimed children remain (all 84 children claimed/handled; #1114 now PR #830) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1691,3 +1691,51 @@ comment when merged.
   #1092/#1097/#1106/#1108 only claim comments; no epic comment posted because PRs remain open.
   No unclaimed non-firmware children remain; #1114 claimed by sibling s2. Next task: wait for
   sibling PRs/review; no unclaimed child to claim.
+- **2026-12-30 later:** #1114 (`sys-power/apcupsd`) claimed by this loop in `mark-contrib-1067-s2`
+  (comment ID 8214951486) and converted; PR macaroni-os/kit-fixups#830 opened @ `942be1b`
+  (`apcupsd-autogen-1114-maya-xs`; one commit, 10 files: autogen base.yml +161, merge base.yml -1,
+  merge base_autogen.yml +1, and 7 copied tree payload files +455; `ai_ass`; mergeable clean;
+  body starts `Closes:` with no attribution trailer lines). Evidence captured: tree
+  `sys-power/apcupsd/apcupsd-3.14.14-r2.ebuild` (EAPI 6, 137 lines / 4054 B, inherit linux-info
+  flag-o-matic systemd udev, DESCRIPTION/HOMEPAGE, SRC_URI mirror://sourceforge/apcupsd/${P}.tar.gz,
+  LICENSE GPL-2, SLOT 0, KEYWORDS amd64 ~arm ppc x86 ~x86-fbsd, IUSE snmp +usb +modbus cgi gnome
+  kernel_linux, DEPEND/RDEPEND util-linux/freebsd-ubin + libusb/net-snmp/gd/gtk/glib/gconf
+  conditionals + virtual/mailx, CONFIG_CHECK ~USB_HIDDEV ~HIDRAW, DOCS ChangeLog ReleaseNotes,
+  HTML_DOCS doc/manual, PATCHES apcupsd-3.14.9-aliasing.patch, body pkg_setup/src_configure/
+  src_compile/src_install/pkg_postinst); tree Manifest 309 B DIST apcupsd-3.14.14.tar.gz 1843409 B
+  BLAKE2B `48a3b249...` SHA512 `c953bbf3...`; tree files payload 7 files (aliasing patch 2108,
+  tmpfiles.conf 70, udev.rules 328, apcupsd.conf 12475, init.4 926, powerfail.init 397,
+  service 111) copied to autogen.kit.d/apcupsd and cmp tree files rc 0; consumer usage grep across
+  kits matches only package itself and core-hw-kit/sys-power/nut init/elog references; no RDEPEND
+  consumers; only core-hw-kit serves package. SourceForge `best_release.json` top-level release is
+  Windows binary `/win-binaries - Stable/3.14.14/winapcupsd-3.14.14.exe`; platform_releases.linux
+  filename `/apcupsd - Stable/3.14.14/apcupsd-3.14.14.tar.gz`, bytes 1843409, date 2016-05-31,
+  sha256sum `db774855...`; candidate URL https://downloads.sourceforge.net/apcupsd/
+  apcupsd-3.14.14.tar.gz HTTP 200 1843409 B SHA512/BLAKE2B match tree Manifest. Spec builtin-json
+  cluster json.url sourceforge best_release.json, json.version_filter
+  `$.platform_releases.linux.filename`, regex transform extracting version from `/apcupsd -
+  Stable/<ver>/apcupsd-*.tar.gz`, asset URL https://downloads.sourceforge.net/apcupsd/
+  {{ .Values.p }}.tar.gz, revision 2; defaults simple.tmpl files_dir {{ .Values.pn }} category
+  sys-power; vars cdepend expanded + rdepend/depend referencing ${CDEPEND}; autogen-thin with
+  GITHUB_TOKEN rc 0 selected 3.14.14 and appended revision 2; generated ebuild
+  apcupsd-3.14.14-r2.ebuild 139 lines / 4144 B, bash -n rc 0, no `{{` residue, generated Manifest
+  309 B, generated download 1843409 B SHA512/BLAKE2B match generated Manifest, generated Manifest
+  cmp original tree Manifest rc 0. Baseline tree build rc 0 on prepared kernel 6.1.194 (CONFIG_HIDRAW
+  / CONFIG_USB_HIDDEV / CONFIG_USB satisfied); generated build rc 0 on kernel 6.1.194; baseline
+  and generated CONTENTS 61 entries; normalized sorted CONTENTS cmp rc 0; smoke `/sbin/apcupsd
+  --version` rc 0 reports `apcupsd 3.14.14 (31 May 2016) gentoo`; `apcupsd -h` rc 1, `apcaccess
+  --version` rc 1 invalid option, `apctest --version` rc 1 lock file; baseline/generated outputs
+  identical except timestamp; installed docs/man pages/init scripts/systemd service/tmpfiles/udev
+  rules/conf/binaries; body functions cmp tree body rc 0; generated ebuild cmp installed portage
+  ebuild rc 0; payload cmp tree files rc 0. Semantic diff disclosed: EAPI 6->7, SRC_URI mirror
+  -> live downloads.sourceforge.net asset URL, DEPEND/RDEPEND rewritten to CDEPEND/RDEPEND/DEPEND,
+  PATCHES/DOCS formatting, autogen header/vim; body functions identical. Build prerequisite
+  disclosed: tree lacks virtual/libusb:0 provider; baseline/generated default USE builds required
+  temporary sandbox-only virtual/libusb-0-r1 provider and dev-libs/libusb-compat-0.1.8; temporary
+  provider and target package unmerged after evidence capture; kit copy restored porcelain clean;
+  scratch removed. Feedback re-sweep after PR #830: PR #830 open, mergeable clean, one commit,
+  `ai_ass`, body starts `Closes:`; no PR comments/reviews/review comments; issue #1114 comments
+  only claim comment ID 8214951486; epic #1067 comments empty; no epic comment posted because PRs
+  remain open. All 84 children have claim comments and open PRs or merged PRs; no unclaimed child
+  without an existing PR remains; #1074 has claim comment ID 8218566738 in `mark-contrib-1067-ours`
+  and PR #828 open. Next task: wait for sibling PRs/review; no unclaimed child to claim.
