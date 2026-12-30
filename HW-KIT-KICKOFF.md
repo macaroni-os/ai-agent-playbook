@@ -87,7 +87,8 @@ instead of autogening it (maintainer decision, §9).
 | **CLAIMED by another agent (no PR yet)** | `sys-firmware/iwl7260-ucode` | #1145 | comment ID 8205036014 in `mark-contrib-1067-c` |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/flashrom` | #1092 | macaroni-os/kit-fixups#822 @ `46a1f05` (`flashrom-autogen-1092-maya-xs`; 6 files incl. flat `autogen.kit.d/flashrom/` 3-file payload, one commit, `ai_ass`) |
 | **CLAIMED by another agent (no PR yet)** | `app-pda/libimobiledevice` | #1074 | user reported being processed by another agent |
-| OPEN — unclaimed | remaining non-firmware children (#1078, #1096, #1097, #1105, #1106, #1108, #1114) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-libs/freeipmi` | #1108 | macaroni-os/kit-fixups#823 @ `f6e6f7f` (`freeipmi-autogen-1108-maya-xs`; 8 files incl. flat `autogen.kit.d/freeipmi/` 5-file payload, one commit, `ai_ass`) |
+| OPEN — unclaimed | remaining non-firmware children (#1078, #1096, #1097, #1105, #1106, #1114) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1456,3 +1457,49 @@ comment when merged.
   #1114 apcupsd. Next task: re-sweep feedback, then claim and process one remaining unclaimed child
   serially, re-checking comments/assignees/PRs immediately before claiming because other agents work
   the same list.
+- **2026-12-30 later:** #1108 (`sys-libs/freeipmi`) claimed by this loop in `mark-contrib-1067`
+  (comment ID 8212846058) and converted; PR macaroni-os/kit-fixups#823 opened @ `f6e6f7f`
+  (`freeipmi-autogen-1108-maya-xs`; one commit, 8 files: autogen base.yml +117, merge base.yml -1,
+  merge base_autogen.yml +1, flat `autogen.kit.d/freeipmi/` 5-file payload; `ai_ass`; fork head label
+  accepted as `org-tekeli-borisp:macaronios-kit-fixups:freeipmi-autogen-1108-maya-xs`). Evidence
+  captured: tree `freeipmi-1.6.3.ebuild` (EAPI=7, AT_M4DIR=config, DESCRIPTION/HOMEPAGE, MY_P=${P/_/.},
+  S WORKDIR/MY_P, beta ALPHA conditional, SRC_URI mirror://gnu${ALPHA}/${PN}/${MY_P}.tar.gz, LICENSE
+  GPL-3, SLOT 0, KEYWORDS ~amd64 ~hppa ~x86, IUSE debug nagios, RDEPEND libgcrypt + nagios conditional,
+  DEPEND RDEPEND + virtual/os-headers, src_configure econf flags with EPREFIX localstatedir, src_test :;,
+  src_install default + move ipmi commands + nagios plugin + dodoc + keepdir + newinitd/newconfd + .la
+  cleanup; files payload 5 initd/confd/icinga files; Manifest DIST freeipmi-1.6.3.tar.gz 3414736 B
+  BLAKE2B `8ae8d374...` SHA512 `473dc26f...`); GNU FTP listing HTTP 200 autoindex latest 1.6.20; asset
+  URLs HTTP 200: 1.6.3 3414736 B SHA512 `473dc26f...` tar root freeipmi-1.6.3, 1.6.20 3479952 B SHA512
+  `fdb9884f...` tar root freeipmi-1.6.20; spec builtin-dirlisting matcher freeipmi-[0-9.]+\.tar\.gz$
+  regex transform to ${1}, pinned asset freeipmi-{{ .Values.version }}.tar.gz URL ftp.gnu.org/gnu/freeipmi/
+  freeipmi-{{ .Values.version }}.tar.gz; vars license GPL-3/desc/homepage/iuse debug nagios/rdepend
+  libgcrypt+nagios conditional/depend RDEPEND+virtual/os-headers/extra_envs AT_M4DIR=config/s
+  WORKDIR/freeipmi-{{ .Values.version }}/body src_configure econf flags (EPREFIX dropped
+  --localstatedir=/var)+src_test :;+src_install tree body; autogen-thin rc 0 selected version 1.6.20,
+  artifact 85 lines, bash -n rc 0, no template residue; generated Manifest entry freeipmi-1.6.20.tar.gz
+  3479952 B BLAKE2B `f7860113...` SHA512 `fdb9884f...`; generated staging files payload 5 files
+  byte-identical to copied payload; baseline tree build rc 0 (staged 1.6.3 asset; no dependency install;
+  installed freeipmi-1.6.3; 420 files/docs; smoke ipmi-detect --version rc 0 prints 1.6.3; QA notices
+  disclosed: runtime /var paths, severe implicit declaration warning ipmi-sensors-oem-intel.c:98,
+  empty dir /var/cache/ipmiseld; compiler warnings fi_hostlist/hostlist pointer-compare; libtool install
+  warnings; preserved-libs notice libplist disclosed); generated ebuild+Manifest+files payload deployed
+  and tree baseline freeipmi-1.6.3.ebuild removed during generated deploy to simulate generated tree
+  replacement; `ebuild manifest` rc 0; generated build 1.6.20 rc 0 fetched asset, econf configured,
+  compiled, installed freeipmi-1.6.20; 421 files/docs; smoke ipmi-detect --version rc 0 prints 1.6.20,
+  ipmi-sensors --version rc 0 prints 1.6.20; QA notices runtime /var paths + empty dir /var/cache/ipmiseld;
+  no severe implicit declaration warning in 1.6.20 (fixed upstream); compiler warnings fi_hostlist/
+  hostlist pointer-compare; libtool warnings; preserved-libs notice libplist disclosed; `cmp` generated
+  output vs deployed and deployed vs installed portage rc 0; `cmp` generated Manifest vs deployed rc 0;
+  semantic diff disclosed (version bump 1.6.3->1.6.20, SRC_URI mirror://gnu -> ftp.gnu.org explicit asset
+  name, S explicit freeipmi-1.6.20, MY_P and beta ALPHA conditional dropped, AT_M4DIR preserved via
+  extra_envs, EPREFIX dropped --localstatedir=/var, KEYWORDS ~amd64 ~hppa ~x86 -> `*`, EAPI 7/LICENSE/
+  SLOT/IUSE/RDEPEND/DEPEND/src_configure/src_test/src_install preserved, RDEPEND/DEPEND trailing tab
+  lines generated template artifact, Manifest entry 1.6.3 -> 1.6.20, baseline 420 files vs generated
+  421 files/docs and smoke version 1.6.3 vs 1.6.20); kit copy restored porcelain clean (removed generated
+  ebuild, checkout tree ebuild/Manifest/files), scratch removed. No review comments/reviews on #823 at
+  capture time; PR mergeable clean, one commit, files list verified, body starts `Closes:` with no
+  attribution trailer lines. Remaining unclaimed non-firmware children observed: #1074 libimobiledevice
+  being processed by another agent (user report), #1078 lirc, #1096 lm_sensors, #1097 lshw, #1105
+  usb_modeswitch, #1106 gparted, #1114 apcupsd. Next task: re-sweep feedback, then claim and process one
+  remaining unclaimed child serially, re-checking comments/assignees/PRs immediately before claiming
+  because other agents work the same list.
