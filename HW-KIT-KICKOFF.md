@@ -88,7 +88,10 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/flashrom` | #1092 | macaroni-os/kit-fixups#822 @ `46a1f05` (`flashrom-autogen-1092-maya-xs`; 6 files incl. flat `autogen.kit.d/flashrom/` 3-file payload, one commit, `ai_ass`) |
 | **CLAIMED by another agent (no PR yet)** | `app-pda/libimobiledevice` | #1074 | user reported being processed by another agent |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-libs/freeipmi` | #1108 | macaroni-os/kit-fixups#823 @ `f6e6f7f` (`freeipmi-autogen-1108-maya-xs`; 8 files incl. flat `autogen.kit.d/freeipmi/` 5-file payload, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining non-firmware children (#1078, #1096, #1097, #1105, #1106, #1114) | — | — |
+| **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lshw` | #1097 | macaroni-os/kit-fixups#824 @ `7b9db79` (`lshw-autogen-1097-maya-xs`; 6 files incl. flat `autogen.kit.d/lshw/` 3-file payload, one commit, `ai_ass`) |
+| **CLAIMED by another agent (no PR yet)** | `app-misc/lirc` | #1078 | comment ID 8212445731 in `mark-contrib-1067-c`; our duplicate claim comment ID 8213395830 deleted |
+| **CLAIMED by another agent (no PR yet)** | `sys-apps/lm_sensors` | #1096 | comment ID 8212569782 in `mark-contrib-1067-s2` |
+| OPEN — unclaimed | remaining non-firmware children (#1105, #1106, #1114) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1503,3 +1506,52 @@ comment when merged.
   usb_modeswitch, #1106 gparted, #1114 apcupsd. Next task: re-sweep feedback, then claim and process one
   remaining unclaimed child serially, re-checking comments/assignees/PRs immediately before claiming
   because other agents work the same list.
+- **2026-12-30 later:** sibling claims observed while re-sweeping remaining non-firmware children:
+  #1078 (`app-misc/lirc`) claimed in `mark-contrib-1067-c` (comment ID 8212445731, no PR yet); our
+  duplicate claim comment ID 8213395830 on #1078 was deleted after observing sibling claim. #1096
+  (`sys-apps/lm_sensors`) claimed in `mark-contrib-1067-s2` (comment ID 8212569782, no PR yet). Both
+  skipped to avoid duplicate work.
+- **2026-12-30 later:** #1097 (`sys-apps/lshw`) claimed by this loop in `mark-contrib-1067` (comment ID
+  8213419080) and converted; PR macaroni-os/kit-fixups#824 opened @ `7b9db79`
+  (`lshw-autogen-1097-maya-xs`; one commit, 6 files: autogen base.yml +105, merge base.yml -1, merge
+  base_autogen.yml +1, flat `autogen.kit.d/lshw/` 3-file payload; `ai_ass`; fork head label accepted as
+  `org-tekeli-borisp:macaronios-kit-fixups:lshw-autogen-1097-maya-xs`). Evidence captured: tree
+  `lshw-02.18b-r1.ebuild` (EAPI=5, Gentoo copyright comment, PLOCALES='fr', inherit flag-o-matic eutils
+  toolchain-funcs l10n, MAJ_PV/MIN_PVE/MIN_PV/MY_P vars, DESCRIPTION/HOMEPAGE, SRC_URI
+  https://www.ezix.org/software/files/${MY_P}.tar.gz, LICENSE GPL-2, SLOT 0, KEYWORDS legacy list,
+  IUSE gtk sqlite static, REQUIRED_USE static? ( !gtk ), RDEPEND gtk/sqlite + sys-apps/hwids, DEPEND
+  RDEPEND + conditional virtual/pkgconfig, S WORKDIR/MY_P, PATCHES 3 patches, src_prepare epatch+l10n/sed,
+  src_compile tc-export/append-ldflags/usex sqlite/emake, src_install emake PREFIX EPREFIX/usr + dodoc +
+  optional gtk newicon/make_desktop_entry; files payload 3 patches; Manifest DIST lshw-B.02.18.tar.gz
+  2322176 B BLAKE2B `66183895...` SHA512 `4385db86...`); ezix.org software/files listing HTTP 200
+  autoindex lshw-B.02.18/B.02.19.2/B.02.20; asset URL lshw-B.02.18.tar.gz HTTP 200 2322176 B SHA512
+  `4385db86...` tar root lshw-B.02.18; spec builtin-dirlisting matcher lshw-B\.[0-9.]+\.tar\.gz$ regex
+  transform to ${1}b, selector '<02.19' keeps 02.18b line, package revision 1 preserves tree 02.18b-r1,
+  asset name/S lshw-B.{{ .Values.pv | replace "b" "" }}.tar.gz / lshw-B.{{ .Values.pv | replace "b" "" }}
+  renders lshw-B.02.18.tar.gz / lshw-B.02.18, vars license GPL-2/desc/homepage/inherit flag-o-matic
+  toolchain-funcs l10n/iuse/required_use/rdepend/depend/patches 3/extra_envs PLOCALES='fr'/s/body
+  src_prepare default+l10n/sed + src_compile + src_install EPREFIX dropped literal /usr; autogen-thin rc 0
+  selected version 02.18b + append revision 1, artifact 64 lines, bash -n rc 0, no template residue;
+  generated Manifest byte-identical to tree Manifest (both BLAKE2B/SHA512/size); generated download SHA512
+  matches tree Manifest; generated staging files payload 3 patches byte-identical to copied payload;
+  baseline tree build rc 0 (staged asset; no dependency install; sys-apps/hwids-20210613 already installed;
+  installed lshw-02.18b-r1; 9 files/docs; smoke lshw -help rc 0, lshw -version prints unknown rc 0;
+  compiler warnings disclosed: cpuinfo format-truncation, partitions register/int-in-bool-context, volumes
+  enum/int-in-bool-context/format-truncation, usb/osutils/scsi/network/hw/device-tree/dmi warnings;
+  preserved-libs notice libplist disclosed); generated ebuild+Manifest+files payload deployed and `ebuild
+  manifest` rc 0; generated build rc 0 fetched asset, applied 3 patches [ ok ] (generated log disclosed
+  gentoo patch Hunk #5 fuzz 2 and pci.cc Hunk #1 offset 1 line; baseline epatch output did not show these
+  details), l10n locale check [ ok ], compiled, installed same 9 files/docs; smoke same; warnings same
+  compiler warnings; `cmp` generated output vs deployed and deployed vs installed portage rc 0; `cmp`
+  generated Manifest vs deployed rc 0; semantic diff disclosed (EAPI 5->7, eutils dropped, epatch->default,
+  PLOCALES preserved via extra_envs, inherit flag-o-matic/toolchain-funcs/l10n preserved, MAJ_PV/MIN_PVE/
+  MIN_PV/MY_P vars dropped, SRC_URI explicit asset name, KEYWORDS legacy->`*`, PATCHES/IUSE/REQUIRED_USE/
+  RDEPEND/DEPEND/src_prepare l10n/sed/src_compile/src_install dodoc/gtk branches preserved, EPREFIX dropped
+  literal /usr in src_install, RDEPEND/DEPEND trailing tab lines generated template artifact, copyright
+  comment dropped, Manifest byte-identical); kit copy restored porcelain clean (tree ebuild + Manifest +
+  files payload), scratch removed. No review comments/reviews on #824 at capture time; PR mergeable clean,
+  one commit, files list verified, body starts `Closes:` with no attribution trailer lines. Remaining
+  unclaimed non-firmware children observed: #1074 libimobiledevice being processed by another agent (user
+  report), #1105 usb_modeswitch, #1106 gparted, #1114 apcupsd. Next task: re-sweep feedback, then claim
+  and process one remaining unclaimed child serially, re-checking comments/assignees/PRs immediately before
+  claiming because other agents work the same list.
