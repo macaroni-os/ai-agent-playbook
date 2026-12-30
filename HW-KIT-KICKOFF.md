@@ -93,7 +93,8 @@ instead of autogening it (maintainer decision, §9).
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/lm_sensors` | #1096 | macaroni-os/kit-fixups#826 @ `efdd509` (`lm_sensors-autogen-1096-maya-xs`; 14 files incl. flat `autogen.kit.d/lm_sensors/` 11-file payload, one commit, `ai_ass`) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-apps/usb_modeswitch` | #1105 | macaroni-os/kit-fixups#827 @ `f2f5eee` (`usb-modeswitch-autogen-1105-maya-xs`; handled by another agent in `mark-contrib-1067-c`; one commit, `ai_ass`; our duplicate claim comment ID 8214107701 deleted) |
 | **OPEN — PR awaiting review (mergeable clean)** | `sys-block/gparted` | #1106 | macaroni-os/kit-fixups#829 @ `0f0da9a` (`gparted-autogen-1106-maya-xs`; 3 files, one commit, `ai_ass`) |
-| OPEN — unclaimed | remaining non-firmware child (#1114 apcupsd) | — | — |
+| **CLAIMED by another agent (no PR yet)** | `sys-power/apcupsd` | #1114 | comment ID 8214951486 in `mark-contrib-1067-s2` |
+| OPEN — unclaimed | no unclaimed non-firmware children remain (all claimed/handled; firmware children all claimed/handled) | — | — |
 | Handled by another agent (forgotten per operator) | `core-server-kit` podman tools (#1153 buildah/skopeo/containers-common) | #1153 | other agent's work |
 | MERGED (2026-12-26, prior session) | `sys-firmware/ipxe` (precedent, not a #1067 child) | #1063 | macaroni-os/kit-fixups#733 |
 | OPEN — other loops' PRs, no review comments/reviews captured 2026-12-28 | ai-agent-playbook#39/#40, ruby-kit#226, gnome-kit#1031–#1033, net-kit#2476 | — | — |
@@ -1681,3 +1682,7 @@ comment when merged.
   Remaining unclaimed non-firmware child observed: #1114 apcupsd. Next task: re-sweep feedback, then
   claim and process #1114 serially, re-checking comments/assignees/PRs immediately before claiming
   because other agents work the same list.
+- **2026-12-30 later:** #1114 (`sys-power/apcupsd`) claimed by another agent in `mark-contrib-1067-s2`
+  (comment ID 8214951486, no PR yet). Skipped to avoid duplicate work. No unclaimed non-firmware
+  children remain; all firmware children claimed/handled. Next task: re-sweep feedback and wait for
+  sibling PRs/review; no unclaimed child to claim.
